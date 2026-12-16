@@ -1,0 +1,162 @@
+[
+  {
+    "file": "warmups/01_all.sql",
+    "title": "See the menu",
+    "question": "Show every column and every row of drinks.",
+    "hint": "SELECT * FROM table_name;",
+    "sql": "SELECT *\nFROM drinks;",
+    "why": "The star selects all four columns. With no WHERE clause every drink is included."
+  },
+  {
+    "file": "warmups/02_columns.sql",
+    "title": "Pick two columns",
+    "question": "Show only drink_name and country for every drink.",
+    "hint": "SELECT column_a, column_b FROM table_name;",
+    "sql": "SELECT drink_name, country\nFROM drinks;",
+    "why": "A comma separates output columns. Keep them in the requested order."
+  },
+  {
+    "file": "warmups/03_italy.sql",
+    "title": "Match text",
+    "question": "Show all columns of drinks originating from Italy.",
+    "hint": "WHERE column_name = 'Text'",
+    "sql": "SELECT *\nFROM drinks\nWHERE country = 'Italy';",
+    "why": "Single quotes make Italy a text value. The equality operator in SQL is =."
+  },
+  {
+    "file": "warmups/04_price.sql",
+    "title": "Compare numbers",
+    "question": "Show drink_name and price for drinks costing less than 6.",
+    "hint": "WHERE number_column < limit",
+    "sql": "SELECT drink_name, price\nFROM drinks\nWHERE price < 6;",
+    "why": "Strictly less than excludes drinks priced exactly 6."
+  },
+  {
+    "file": "warmups/05_tea.sql",
+    "title": "Combine columns and a filter",
+    "question": "Show only drink_name for drinks in the tea category.",
+    "hint": "SELECT output_column FROM table_name WHERE other_column = 'value';",
+    "sql": "SELECT drink_name\nFROM drinks\nWHERE category = 'tea';",
+    "why": "A column used in WHERE does not have to be displayed."
+  },
+  {
+    "file": "practice/06_logic.sql",
+    "title": "AND, OR and parentheses",
+    "question": "Return drink_name for drinks from Italy or Australia that cost at least 6.",
+    "hint": "WHERE (test_a OR test_b) AND test_c",
+    "sql": "SELECT drink_name\nFROM drinks\nWHERE (country = 'Italy' OR country = 'Australia')\n  AND price >= 6;",
+    "why": "Parentheses ensure the price condition applies to both countries."
+  },
+  {
+    "file": "practice/07_in.sql",
+    "title": "IN and NOT",
+    "question": "Return drink_name for drinks from Italy or Japan, excluding tea.",
+    "hint": "WHERE x IN ('A', 'B') AND y <> 'C'",
+    "sql": "SELECT drink_name\nFROM drinks\nWHERE country IN ('Italy', 'Japan') AND category <> 'tea';",
+    "why": "IN accepts either country. The second condition removes tea."
+  },
+  {
+    "file": "practice/08_like.sql",
+    "title": "Find part of a name",
+    "question": "Return drink_name for names containing lowercase a anywhere.",
+    "hint": "LIKE uses % for zero or more characters. For example, LIKE '%z%' finds z anywhere.",
+    "sql": "SELECT drink_name\nFROM drinks\nWHERE drink_name LIKE '%a%';",
+    "why": "The two wildcards allow text before or after a, including an empty string."
+  },
+  {
+    "file": "practice/09_pattern.sql",
+    "title": "Match one character",
+    "question": "Return drink_name for four-letter names ending in t.",
+    "hint": "Each _ in a LIKE pattern matches one character. LIKE '_b' matches ab.",
+    "sql": "SELECT drink_name\nFROM drinks\nWHERE drink_name LIKE '___t';",
+    "why": "Three single-character wildcards plus the last letter make exactly four characters."
+  },
+  {
+    "file": "practice/10_null.sql",
+    "title": "Find missing data",
+    "question": "Use specials(drink_name, note). Show drink_name where note is missing (NULL).",
+    "hint": "WHERE column_name IS NULL",
+    "sql": "SELECT drink_name\nFROM specials\nWHERE note IS NULL;",
+    "why": "NULL means unknown. An empty string is still a known value."
+  },
+  {
+    "file": "practice/11_distinct.sql",
+    "title": "Remove duplicates",
+    "question": "List each country once as origin. Sort origin alphabetically.",
+    "hint": "SELECT DISTINCT column_name AS label FROM table_name ORDER BY label;",
+    "sql": "SELECT DISTINCT country AS origin\nFROM drinks\nORDER BY origin;",
+    "why": "DISTINCT applies to the full selected row. Selecting only country produces one row per country."
+  },
+  {
+    "file": "practice/12_range.sql",
+    "title": "Sort a price range",
+    "question": "Return drink_name, price for prices 4 through 6 inclusive. Sort by price descending, then drink_name ascending.",
+    "hint": "WHERE x BETWEEN low AND high ORDER BY x DESC, y ASC",
+    "sql": "SELECT drink_name, price\nFROM drinks\nWHERE price BETWEEN 4 AND 6\nORDER BY price DESC, drink_name ASC;",
+    "why": "BETWEEN includes both endpoints. A second sort key breaks price ties."
+  },
+  {
+    "file": "practice/13_labels.sql",
+    "title": "Calculate a new price",
+    "question": "Return drink_name and price increased by 10% as new_price, rounded to 2 decimal places.",
+    "hint": "ROUND(numeric_expression, 2) AS label",
+    "sql": "SELECT drink_name, ROUND(price * 1.10, 2) AS new_price\nFROM drinks;",
+    "why": "Multiplying by 1.10 keeps the original price plus ten percent. The stored price stays the same."
+  },
+  {
+    "file": "practice/14_totals.sql",
+    "title": "Summarize the menu",
+    "question": "Return a single row with drink_count, total_price, cheapest, priciest for all drinks.",
+    "hint": "COUNT(*), SUM(x), MIN(x), MAX(x). Give each expression an AS label.",
+    "sql": "SELECT COUNT(*) AS drink_count, SUM(price) AS total_price,\n       MIN(price) AS cheapest, MAX(price) AS priciest\nFROM drinks;",
+    "why": "Without GROUP BY all rows contribute to one summary."
+  },
+  {
+    "file": "practice/15_count.sql",
+    "title": "Count known values",
+    "question": "Use specials(drink_name, note). Return total_rows and known_notes, counting empty text as known.",
+    "hint": "COUNT(*) counts rows. COUNT(column_name) skips NULL.",
+    "sql": "SELECT COUNT(*) AS total_rows, COUNT(note) AS known_notes\nFROM specials;",
+    "why": "A missing note still contributes to the number of rows."
+  },
+  {
+    "file": "practice/16_groups.sql",
+    "title": "Average by country",
+    "question": "Return country and avg_price for each country. Do not round.",
+    "hint": "SELECT group_column, AVG(x) AS label FROM table_name GROUP BY group_column;",
+    "sql": "SELECT country, AVG(price) AS avg_price\nFROM drinks\nGROUP BY country;",
+    "why": "Each country forms a group. AVG sees only the prices in that group."
+  },
+  {
+    "file": "practice/17_having.sql",
+    "title": "Exclude small groups",
+    "question": "Return country and unrounded avg_price only for countries with at least two drinks.",
+    "hint": "GROUP BY group_column HAVING COUNT(*) >= minimum",
+    "sql": "SELECT country, AVG(price) AS avg_price\nFROM drinks\nGROUP BY country\nHAVING COUNT(*) >= 2;",
+    "why": "HAVING tests a completed group. WHERE would act before the count is available."
+  },
+  {
+    "file": "practice/18_filter_groups.sql",
+    "title": "Filter before counting",
+    "question": "For drinks cheaper than 6, return country, budget_count for countries with at least two such drinks.",
+    "hint": "WHERE ... GROUP BY ... HAVING ...",
+    "sql": "SELECT country, COUNT(*) AS budget_count\nFROM drinks\nWHERE price < 6\nGROUP BY country\nHAVING COUNT(*) >= 2;",
+    "why": "Remove drinks costing 6 or more first. Count the remaining rows in each country."
+  },
+  {
+    "file": "practice/19_view.sql",
+    "title": "Read a view",
+    "question": "The supplied coffee_menu(drink_name, price, country) view contains only coffee. Return drink_name, price for its drinks priced above 5, cheapest first, then name ascending.",
+    "hint": "Query a view like a table. FROM coffee_menu WHERE ... ORDER BY ...",
+    "sql": "SELECT drink_name, price\nFROM coffee_menu\nWHERE price > 5\nORDER BY price, drink_name;",
+    "why": "The view already restricts rows to coffee. Your WHERE adds the price test."
+  },
+  {
+    "file": "final.sql",
+    "title": "Final challenge",
+    "question": "For coffee costing at least 4, keep countries with at least two qualifying drinks. Return country, drink_count, avg_price rounded to 2 decimals. Sort by avg_price descending, then country ascending.",
+    "hint": "Filter drinks, group, filter groups, then sort. Use ROUND(AVG(...), 2).",
+    "sql": "SELECT country, COUNT(*) AS drink_count, ROUND(AVG(price), 2) AS avg_price\nFROM drinks\nWHERE category = 'coffee' AND price >= 4\nGROUP BY country\nHAVING COUNT(*) >= 2\nORDER BY avg_price DESC, country ASC;",
+    "why": "Only qualifying coffees contribute to either aggregate. Sort by the rounded alias, then country to resolve ties."
+  }
+]

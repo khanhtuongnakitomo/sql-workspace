@@ -1,0 +1,165 @@
+[
+  {
+    "file": "warmups/01_fixed.sql",
+    "title": "Start with one group",
+    "question": "Return the unrounded average price of drinks from Italy as local_mean.",
+    "hint": "Restrict rows to Italy before averaging.",
+    "sql": "SELECT AVG(price) AS local_mean FROM drinks WHERE country = 'Italy';",
+    "why": "This fixed country is what the outer row will supply later."
+  },
+  {
+    "file": "warmups/02_count.sql",
+    "title": "Count one recipe",
+    "question": "Return the number of ingredients used by mocha as line_count.",
+    "hint": "Each formula row describes one ingredient in one drink.",
+    "sql": "SELECT COUNT(*) AS line_count FROM formula WHERE drink_name = 'mocha';",
+    "why": "In a correlated version the current drink replaces the literal."
+  },
+  {
+    "file": "warmups/03_per_drink.sql",
+    "title": "Make the lookup move",
+    "question": "Return drink_name, line_count for each drink, including zero. Try a scalar subquery in SELECT.",
+    "hint": "Use drinks d outside and formula f inside. Connect their drink_name columns.",
+    "sql": "SELECT d.drink_name,\n  (SELECT COUNT(*) FROM formula f WHERE f.drink_name = d.drink_name) AS line_count\nFROM drinks d;",
+    "why": "A count of no matches gives zero. The condition changes with each outer drink."
+  },
+  {
+    "file": "warmups/04_peer_mean.sql",
+    "title": "Attach a group average",
+    "question": "Return drink_name, local_mean for every drink. Average all drinks in its own country, including itself. Do not round.",
+    "hint": "Use different aliases for the two copies of drinks. Match their countries.",
+    "sql": "SELECT d.drink_name,\n  (SELECT AVG(x.price) FROM drinks x WHERE x.country = d.country) AS local_mean\nFROM drinks d;",
+    "why": "The inner x rows form the comparison group for the current d row."
+  },
+  {
+    "file": "warmups/05_listed.sql",
+    "title": "Check for a match",
+    "question": "Return drink_name once per drink with a recipe. Use EXISTS.",
+    "hint": "SELECT 1 inside EXISTS is enough. Link the inner and outer names.",
+    "sql": "SELECT d.drink_name FROM drinks d\nWHERE EXISTS (SELECT 1 FROM formula f WHERE f.drink_name = d.drink_name);",
+    "why": "One match is enough and extra matches cannot duplicate a drink."
+  },
+  {
+    "file": "practice/06_correlate.sql",
+    "title": "Beat the local average",
+    "question": "Return drink_name, country for drinks above the average price of their own country.",
+    "hint": "Move the scalar lookup from warm-up 4 into a comparison in WHERE.",
+    "sql": "SELECT d.drink_name, d.country FROM drinks d\nWHERE d.price > (SELECT AVG(x.price) FROM drinks x WHERE x.country = d.country);",
+    "why": "The price is compared to local peers rather than the entire menu.",
+    "wrong": "SELECT drink_name,country FROM drinks WHERE price>(SELECT AVG(price) FROM drinks)"
+  },
+  {
+    "file": "practice/07_exists.sql",
+    "title": "Unused ingredients",
+    "question": "Return ingredient for ingredients never used by any drink. Practise NOT EXISTS.",
+    "hint": "Start with ingredients and test for missing recipe lines with the same ingredient.",
+    "sql": "SELECT i.ingredient FROM ingredients i\nWHERE NOT EXISTS (SELECT 1 FROM formula f WHERE f.ingredient = i.ingredient);",
+    "why": "Starting from formula would hide unused ingredients before you could check them."
+  },
+  {
+    "file": "practice/08_dairy.sql",
+    "title": "A match with a condition",
+    "question": "Return drink_name for drinks containing a dairy ingredient. Use EXISTS and a join inside it.",
+    "hint": "Link formula to the current drink and match ingredients by type.",
+    "sql": "SELECT d.drink_name FROM drinks d\nWHERE EXISTS (\n  SELECT 1 FROM formula f JOIN ingredients i USING (ingredient)\n  WHERE f.drink_name = d.drink_name AND i.type = 'dairy'\n);",
+    "why": "The join identifies dairy. The correlation makes the test specific to one drink."
+  },
+  {
+    "file": "practice/09_no_milk.sql",
+    "title": "Two existence checks",
+    "question": "Return drink_name for drinks with a recipe but no milk. Do not include drinks without recipes.",
+    "hint": "Require at least one line, then rule out a milk line for the same drink.",
+    "sql": "SELECT d.drink_name FROM drinks d\nWHERE EXISTS (SELECT 1 FROM formula f WHERE f.drink_name = d.drink_name)\n  AND NOT EXISTS (SELECT 1 FROM formula f WHERE f.drink_name = d.drink_name AND f.ingredient = 'milk');",
+    "why": "A drink with no lines passes the second test alone, so both tests matter."
+  },
+  {
+    "file": "practice/10_other.sql",
+    "title": "Exclude the current row",
+    "question": "Return drink_name for drinks sharing a price with a different drink.",
+    "hint": "Match the price but require different primary keys.",
+    "sql": "SELECT d.drink_name FROM drinks d\nWHERE EXISTS (SELECT 1 FROM drinks x WHERE x.price = d.price AND x.drink_name <> d.drink_name);",
+    "why": "Without the name inequality every drink would match itself."
+  },
+  {
+    "file": "practice/11_country_max.sql",
+    "title": "Country leaders",
+    "question": "Return country, drink_name, price for the most expensive drinks per country. Keep ties.",
+    "hint": "Use a correlated MAX for each country and test equality.",
+    "sql": "SELECT d.country, d.drink_name, d.price FROM drinks d\nWHERE d.price = (SELECT MAX(x.price) FROM drinks x WHERE x.country = d.country);",
+    "why": "Every row at the group maximum survives."
+  },
+  {
+    "file": "practice/12_max.sql",
+    "title": "Exam practice · tied amounts",
+    "question": "For each used ingredient return ingredient, drink_name for every drink using the largest amount of it. Include ties.",
+    "hint": "Match the ingredient inside the subquery. Compare amounts outside it.",
+    "sql": "SELECT f.ingredient, f.drink_name FROM formula f\nWHERE f.amount = (SELECT MAX(x.amount) FROM formula x WHERE x.ingredient = f.ingredient);",
+    "why": "Group by the ingredient conceptually. Matching drink_name instead would answer a different question.",
+    "wrong": "SELECT ingredient,drink_name FROM formula WHERE amount=(SELECT MAX(amount) FROM formula)"
+  },
+  {
+    "file": "practice/13_no_higher.sql",
+    "title": "Argue by absence",
+    "question": "Return category, drink_name for all drinks with no strictly more expensive drink in their category. Use NOT EXISTS.",
+    "hint": "Look for a challenger in the same category with a greater price.",
+    "sql": "SELECT d.category, d.drink_name FROM drinks d\nWHERE NOT EXISTS (SELECT 1 FROM drinks x WHERE x.category = d.category AND x.price > d.price);",
+    "why": "A tied drink is not strictly higher. Using >= would also find the current row."
+  },
+  {
+    "file": "practice/14_derived.sql",
+    "title": "Join a derived table",
+    "question": "Return drink_name, country, local_mean for each drink by joining to a grouped country summary. Do not round.",
+    "hint": "Group once by country and join the result to drinks using country.",
+    "sql": "SELECT d.drink_name, d.country, a.local_mean\nFROM drinks d JOIN (\n  SELECT country, AVG(price) AS local_mean FROM drinks GROUP BY country\n) AS a ON a.country = d.country;",
+    "why": "A one-row-per-country summary preserves one row per drink after the join."
+  },
+  {
+    "file": "practice/15_case.sql",
+    "title": "Label missing recipes",
+    "question": "Return drink_name, status for all drinks. Use listed if any recipe line exists, otherwise missing.",
+    "hint": "CASE WHEN EXISTS (...) THEN 'yes' ELSE 'no' END AS label",
+    "sql": "SELECT d.drink_name, CASE WHEN EXISTS (\n  SELECT 1 FROM formula f WHERE f.drink_name = d.drink_name\n) THEN 'listed' ELSE 'missing' END AS status\nFROM drinks d;",
+    "why": "CASE labels each outer row instead of filtering it away."
+  },
+  {
+    "file": "practice/16_tiers.sql",
+    "title": "Build three labels",
+    "question": "Return drink_name, band. Use above, below or equal by comparing the price with its unrounded country average.",
+    "hint": "Use a grouped summary and two WHEN branches followed by ELSE.",
+    "sql": "SELECT d.drink_name, CASE WHEN d.price > a.mean THEN 'above'\n  WHEN d.price < a.mean THEN 'below' ELSE 'equal' END AS band\nFROM drinks d JOIN (SELECT country, AVG(price) AS mean FROM drinks GROUP BY country) a USING (country);",
+    "why": "The ELSE branch matters for singleton countries and tied local prices."
+  },
+  {
+    "file": "practice/17_coverage.sql",
+    "title": "Count matching coffee recipes",
+    "question": "Return ingredient, coffee_count for every ingredient including zero. Practise a correlated count with a join inside.",
+    "hint": "Link each recipe ingredient to the outer row and restrict drinks inside the count.",
+    "sql": "SELECT i.ingredient, (\n  SELECT COUNT(*) FROM formula f JOIN drinks d USING (drink_name)\n  WHERE f.ingredient = i.ingredient AND d.category = 'coffee'\n) AS coffee_count FROM ingredients i;",
+    "why": "The outer ingredients table preserves unused rows. Each drink and ingredient pair is unique."
+  },
+  {
+    "file": "practice/18_all_dairy.sql",
+    "title": "Satisfy every requirement",
+    "question": "Return drink_name for drinks containing every dairy ingredient. Use nested NOT EXISTS.",
+    "hint": "Reject a drink if any required dairy ingredient lacks a matching recipe line.",
+    "sql": "SELECT d.drink_name FROM drinks d\nWHERE NOT EXISTS (\n  SELECT 1 FROM ingredients i WHERE i.type = 'dairy'\n  AND NOT EXISTS (SELECT 1 FROM formula f\n    WHERE f.drink_name = d.drink_name AND f.ingredient = i.ingredient)\n);",
+    "why": "The innermost lookup needs both the current drink and the current required ingredient. Missing even one disqualifies the drink."
+  },
+  {
+    "file": "practice/19_coffee_max.sql",
+    "title": "Restrict the competing rows",
+    "question": "For every ingredient used by coffee, return ingredient, drink_name, amount of the largest coffee usage including ties. Ignore tea. Include single-coffee ingredients.",
+    "hint": "Define coffee lines once in a WITH query and use that same set for both comparisons.",
+    "sql": "WITH c AS (\n  SELECT f.* FROM formula f JOIN drinks d USING (drink_name) WHERE d.category = 'coffee'\n) SELECT c.ingredient, c.drink_name, c.amount FROM c\nWHERE c.amount = (SELECT MAX(x.amount) FROM c x WHERE x.ingredient = c.ingredient);",
+    "why": "Restricting only the outer results would let a tea set the maximum."
+  },
+  {
+    "file": "final.sql",
+    "title": "Final · recipe leaders",
+    "question": "For ingredients used by at least two different coffee drinks, return ingredient, drink_name, amount for every coffee using the largest amount. Ignore tea and keep all ties. Sort by ingredient then drink_name ascending.",
+    "hint": "Use one coffee-only source. Apply both a minimum group size and a maximum within the same ingredient.",
+    "sql": "WITH c AS (\n  SELECT f.* FROM formula f JOIN drinks d USING (drink_name) WHERE d.category = 'coffee'\n) SELECT c.ingredient, c.drink_name, c.amount FROM c\nWHERE (SELECT COUNT(*) FROM c x WHERE x.ingredient = c.ingredient) >= 2\n  AND c.amount = (SELECT MAX(x.amount) FROM c x WHERE x.ingredient = c.ingredient)\nORDER BY c.ingredient, c.drink_name;",
+    "why": "The composite key guarantees distinct drinks within an ingredient. Count before selecting winners. Equality keeps all ties.",
+    "wrong": "SELECT DISTINCT ON (ingredient) ingredient,drink_name,amount FROM formula JOIN drinks USING(drink_name) WHERE category='coffee' ORDER BY ingredient,amount DESC"
+  }
+]

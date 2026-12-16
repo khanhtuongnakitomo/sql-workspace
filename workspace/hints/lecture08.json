@@ -1,0 +1,22 @@
+{
+  "warmups/01_recipe.sql": "Find the `latte` rows in `formula`. See how each ingredient already has its own amount on the same row.",
+  "warmups/02_types.sql": "Look up `milk` in the sample data. Which table tells you what kind of ingredient it is even if it appears in many recipes?",
+  "warmups/03_prices.sql": "Start with one row of `formula` and look up its price in `drinks`. Which value did you use to find the right drink?",
+  "warmups/04_amounts.sql": "Take a recipe line containing `milk`. What extra information can you pick up from the matching row in `ingredients`?",
+  "warmups/05_join.sql": "Locate `mocha` in `formula`. You already know the drink's name, so ask which single detail is still missing.",
+  "practice/06_three.sql": "Trace `mocha` and `milk` through the sample data. Which table records that this drink uses this ingredient?",
+  "practice/07_distinct.sql": "Count the dairy lines for `mocha` by hand. Compare that count with how many times you want to see its name.",
+  "practice/08_cross.sql": "Imagine teas down the side of a grid and dairy ingredients across the top. Each cell gives you a pair to include.",
+  "practice/09_left.sql": "Look for `short` in both `drinks` and `formula`. Which table can supply its name even when its recipe is missing?",
+  "practice/10_outer.sql": "Inspect the joined rows for `short` before counting. Which cell is empty when there's no real recipe line?",
+  "practice/11_unused.sql": "Trace `sugar` from the ingredient list into the recipes. What would the drink name look like if you kept that unmatched row?",
+  "practice/12_on_filter.sql": "Use `black` to test your query. It has beans but no milk, so its recipe exists even though there's no matching amount.",
+  "practice/13_full.sql": "Check `mocha` and `mint`. One has only an offer and the other has only a rating, so either list alone would miss a name.",
+  "practice/14_self.sql": "Imagine two copies of the menu side by side. Hold one drink fixed while scanning the other copy for drinks from its country.",
+  "practice/15_equal_price.sql": "In dataset A, compare `black` with `iced`, then swap them. What rule on the names would keep only one direction?",
+  "practice/16_natural.sql": "Start with one `beans` recipe line. Which detail lets `ingredients` supply its type automatically?",
+  "practice/17_union.sql": "Write a list of drink names and a list of ingredient names separately. Think about stacking the second list below the first.",
+  "practice/18_union_all.sql": "Find `latte` in both lists. Check whether your final row count still equals the sum of the two list sizes.",
+  "practice/19_summary.sql": "Trace the three recipe lines for `mocha`. How much should that one drink add to each of Italy's two totals?",
+  "final.sql": "Compare `sugar` with `leaves`. One is unused and the other appears in tea, so check that neither disappears from your result."
+}

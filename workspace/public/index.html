@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SQL Workspace · Database Fundamentals</title>
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/icons.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="top">
+    <strong class="brand" aria-label="SQL Workspace">sql</strong>
+    <span class="course">Database Fundamentals</span>
+    <span class="grow"></span>
+    <span id="clock" class="clock" hidden></span>
+    <label class="mode">
+      <i aria-hidden="true" class="bi bi-stopwatch"></i>
+      <select id="round" aria-label="Exam round"><option value="">Free practice</option></select>
+      <i aria-hidden="true" class="bi bi-chevron-down"></i>
+    </label>
+    <button class="top-icon" id="shell" title="Terminal (Ctrl+`)" aria-label="Open terminal"><i aria-hidden="true" class="bi bi-terminal"></i></button>
+    <button class="top-icon current" id="library" title="Practice sets" aria-label="Choose practice set"><i aria-hidden="true" class="bi bi-book-half"></i></button>
+    <span class="divider"></span>
+    <button class="top-icon" id="help" title="Keyboard shortcuts" aria-label="Keyboard shortcuts"><i aria-hidden="true" class="bi bi-keyboard"></i></button>
+    <button class="top-icon" id="theme" title="Switch theme (Ctrl+Shift+L)" aria-label="Dark mode"><i aria-hidden="true" class="bi bi-moon-stars-fill"></i></button>
+  </div>
+  <div class="lesson-bar">
+    <div class="nav-left">
+      <button id="lessons" aria-haspopup="dialog"><i aria-hidden="true" class="bi bi-chevron-left"></i> Lessons</button>
+      <button id="slides" aria-expanded="true" aria-controls="side" title="Toggle question list"><i aria-hidden="true" class="bi bi-list"></i><span>Slides</span></button>
+      <button id="prev" disabled title="Previous question" aria-label="Previous question"><i aria-hidden="true" class="bi bi-chevron-left"></i><span>Prev</span></button>
+      <button id="next" disabled title="Next question" aria-label="Next question"><span>Next</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+    </div>
+    <strong id="crumb"></strong>
+    <div class="nav-right">
+      <button id="challenge" aria-pressed="true" aria-label="Challenge"><i aria-hidden="true" class="bi bi-star-fill"></i><span>Challenge</span></button>
+      <button id="submissions" aria-pressed="false" aria-label="Submissions" title="View marked attempts"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Submissions</span></button>
+    </div>
+  </div>
+</header>
+<main class="layout">
+  <nav id="side" aria-label="Questions">
+    <div class="lesson-info">
+      <button id="choose-lesson" type="button" aria-haspopup="dialog" title="Switch practice set">
+        <strong id="set-name"></strong><i aria-hidden="true" class="bi bi-chevron-down"></i>
+      </button>
+      <div class="progress-row"><span id="score"></span><label id="filter"><select id="levels" aria-label="Filter difficulty"></select><i aria-hidden="true" class="bi bi-chevron-down"></i></label></div>
+      <progress aria-label="Questions passed" id="progress" value="0" max="40"></progress>
+    </div>
+    <ol id="list"></ol>
+  </nav>
+  <button id="shade" aria-label="Close question list" tabindex="-1"></button>
+  <section class="lesson" aria-label="Lesson">
+    <div id="lesson-content">
+      <div class="strip">
+        <h2><i aria-hidden="true" class="bi bi-card-text"></i> Description</h2>
+        <span class="grow"></span>
+        <button id="open-erd" class="link" title="Open the full table diagram"><i aria-hidden="true" class="bi bi-diagram-3"></i> Schema</button>
+      </div>
+      <div class="description">
+        <h1 id="title"></h1>
+        <p id="question"></p>
+        <div id="coach" hidden>
+          <div class="actions">
+            <button id="hint" aria-expanded="false" aria-controls="clues"><i aria-hidden="true" class="bi bi-lightbulb"></i><span>Show hint</span></button>
+            <button id="solution" aria-expanded="false" aria-controls="worked"><i aria-hidden="true" class="bi bi-code-slash"></i><span>Show solution</span></button>
+          </div>
+          <section id="clues" class="clues" hidden></section>
+          <section id="worked" class="worked" hidden></section>
+        </div>
+        <p id="exam-note" hidden>Hints and solutions are off during exam rounds.</p>
+      </div>
+      <section id="feedback" hidden aria-live="polite"></section>
+      <section id="expected-section" hidden>
+        <div class="section-head"><h3>Expected output</h3><span class="dataset-label"></span></div>
+        <div id="expected"></div>
+      </section>
+      <section class="source">
+        <div class="section-head"><h3 id="tables-title">Source tables</h3><span class="dataset-label"></span></div>
+        <div id="tables"></div>
+        <details id="relationships">
+          <summary><i aria-hidden="true" class="bi bi-diagram-3"></i> Table relationships</summary>
+          <p class="muted"><u>Primary keys</u> identify rows. <em>Foreign keys</em> link tables.</p>
+          <div id="qerd" class="qerd"></div>
+        </details>
+      </section>
+    </div>
+    <section id="history" hidden>
+      <div class="strip"><h2><i aria-hidden="true" class="bi bi-clock-history"></i> Submissions</h2></div>
+      <div id="attempts"></div>
+    </section>
+  </section>
+  <div id="width-handle" class="handle" role="separator" aria-label="Description width" aria-orientation="vertical" tabindex="0"></div>
+  <section class="work" aria-label="Editor">
+    <div class="filebar">
+      <i aria-hidden="true" class="bi bi-folder2-open"></i>
+      <div class="file-tab"><i aria-hidden="true" class="bi bi-database-fill"></i><span id="file"></span></div>
+      <span class="grow"></span>
+      <button id="editor-zoom" class="icon" aria-label="Expand editor" title="Expand editor"><i aria-hidden="true" class="bi bi-arrows-fullscreen"></i></button>
+    </div>
+    <div id="editor" class="editor"></div>
+    <div class="statusline">
+      <span id="filepath"></span><span class="grow"></span>
+      <span id="saved" role="status"></span>
+    </div>
+    <div class="handle" id="splitter" role="separator" aria-label="Output height" aria-orientation="horizontal" title="Drag to resize" tabindex="0"></div>
+    <div class="panel" id="panel">
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Results and tools">
+          <button role="tab" data-tab="output" aria-controls="output" aria-selected="true">Output</button>
+          <button role="tab" data-tab="terminal" aria-controls="terminal" aria-selected="false">Terminal</button>
+          <button role="tab" data-tab="tables" aria-controls="tables-tab" aria-selected="false">Tables</button>
+        </div>
+        <span class="grow"></span>
+        <div class="query-actions">
+          <label class="dataset"><select id="dataset" aria-label="Run on"><option value="0">Dataset A</option><option value="1">Dataset B</option></select><i aria-hidden="true" class="bi bi-chevron-down"></i></label>
+          <button id="run" title="Run query (Ctrl+Enter)" disabled><i aria-hidden="true" class="bi bi-play-fill"></i>Run</button>
+          <button id="mark" title="Check both datasets (Ctrl+Shift+Enter)" disabled><i aria-hidden="true" class="bi bi-check2"></i>Mark</button>
+        </div>
+        <button id="expand" class="icon" aria-label="Full view" title="Full view"><i aria-hidden="true" class="bi bi-arrows-fullscreen"></i></button>
+      </div>
+      <div id="output" class="output" role="tabpanel" aria-label="Output" aria-live="polite"></div>
+      <div id="terminal" class="terminal" role="tabpanel" aria-label="SQL terminal" hidden></div>
+      <div id="tables-tab" class="tables-tab" role="tabpanel" aria-label="Tables" hidden>
+        <div class="erd-bar">
+          <select id="erd-dataset" aria-label="Rows from"><option value="0">Dataset A</option><option value="1">Dataset B</option></select>
+          <label class="check"><input type="checkbox" id="erd-all"> All rows</label>
+          <span id="erd-status" class="muted"></span><span class="grow"></span>
+          <span class="muted legend"><u>Primary key</u> · <em>Foreign key</em> · Bar = one · Fork = many</span>
+        </div>
+        <div id="erd" class="erd"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="sets" aria-labelledby="sets-title">
+  <div class="dialog-head"><h2 id="sets-title">Practice sets</h2><button class="icon close" aria-label="Close"><i aria-hidden="true" class="bi bi-x-lg"></i></button></div>
+  <div id="set-options"></div>
+</dialog>
+<dialog id="keys" aria-labelledby="keys-title">
+  <div class="dialog-head"><h2 id="keys-title">Keyboard shortcuts</h2><button class="icon close" aria-label="Close"><i aria-hidden="true" class="bi bi-x-lg"></i></button></div>
+  <dl>
+    <dt>Run query or selection</dt><dd>Ctrl + Enter</dd>
+    <dt>Mark full answer</dt><dd>Ctrl + Shift + Enter</dd>
+    <dt>Save now</dt><dd>Ctrl + S</dd>
+    <dt>Comment lines</dt><dd>Ctrl + /</dd>
+    <dt>Toggle terminal</dt><dd>Ctrl + `</dd>
+    <dt>Change theme</dt><dd>Ctrl + Shift + L</dd>
+    <dt>Exit full view</dt><dd>Esc</dd>
+  </dl>
+</dialog>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+[
+  {
+    "file": "easy/01_p_names.sql",
+    "level": "easy",
+    "title": "P names",
+    "question": "Products beginning with uppercase P. Return product_name, list_price sorted by name.",
+    "hint": "Use a prefix wildcard.",
+    "sql": "SELECT product_name,\n       list_price\nFROM products\nWHERE product_name LIKE 'P%'\nORDER BY product_name;",
+    "why": "Only text after P is unrestricted."
+  },
+  {
+    "file": "easy/02_small_menu.sql",
+    "level": "easy",
+    "title": "Small menu",
+    "question": "Show drink_name, country for coffee priced from 4 to 6 inclusive. Sort by drink_name.",
+    "hint": "Use BETWEEN with a category check.",
+    "sql": "SELECT drink_name,\n       country\nFROM drinks\nWHERE category = 'coffee'\n  AND price BETWEEN 4 AND 6\nORDER BY drink_name;",
+    "why": "Both endpoints count."
+  },
+  {
+    "file": "easy/03_unknown_city.sql",
+    "level": "easy",
+    "title": "Unknown city",
+    "question": "Return customer_id, customer_name for customers missing their city.",
+    "hint": "Test for missing values explicitly.",
+    "sql": "SELECT customer_id,\n       customer_name\nFROM customers\nWHERE city IS NULL;",
+    "why": "NULL is unknown so equality is unsuitable."
+  },
+  {
+    "file": "easy/04_january_receipts.sql",
+    "level": "easy",
+    "title": "January receipts",
+    "question": "Return order_id for paid orders in January 2026. Sort by order_id.",
+    "hint": "Use a closed lower bound and open upper bound.",
+    "sql": "SELECT order_id\nFROM orders\nWHERE status = 'paid'\n  AND ordered_on >= DATE '2026-01-01'\n  AND ordered_on < DATE '2026-02-01'\nORDER BY order_id;",
+    "why": "This includes January 31 and excludes February 1.",
+    "wrong": "SELECT order_id FROM orders WHERE status='paid' AND ordered_on BETWEEN DATE '2026-01-01' AND DATE '2026-01-30' ORDER BY order_id"
+  },
+  {
+    "file": "easy/05_milk_quantities.sql",
+    "level": "easy",
+    "title": "Milk quantities",
+    "question": "Return drink_name, amount for milk amounts of at least 80, largest first then name ascending.",
+    "hint": "Filter the recipe rows before sorting.",
+    "sql": "SELECT drink_name,\n       amount\nFROM formula\nWHERE ingredient = 'milk'\n  AND amount >= 80\nORDER BY amount DESC,\n         drink_name;",
+    "why": "The secondary key resolves ties."
+  },
+  {
+    "file": "easy/06_sticker_sale.sql",
+    "level": "easy",
+    "title": "Sticker sale",
+    "question": "Show product_name, sale_price after a 15% discount on Home products. Round to two decimal places.",
+    "hint": "Multiply the original price by the fraction remaining.",
+    "sql": "SELECT product_name,\n       ROUND(list_price * 0.85, 2) AS sale_price\nFROM products\nWHERE department = 'Home';",
+    "why": "The discounted price keeps 85% of the list price."
+  },
+  {
+    "file": "easy/07_outside_italy.sql",
+    "level": "easy",
+    "title": "Outside Italy",
+    "question": "List distinct country values outside Italy for coffee, sorted alphabetically.",
+    "hint": "Remove duplicate countries after applying both filters.",
+    "sql": "SELECT DISTINCT country\nFROM drinks\nWHERE category = 'coffee'\n  AND country <> 'Italy'\nORDER BY country;",
+    "why": "One row represents one country."
+  },
+  {
+    "file": "easy/08_unsettled.sql",
+    "level": "easy",
+    "title": "Unsettled",
+    "question": "Show order_id, status for cancelled or pending orders sorted newest first, then order_id ascending.",
+    "hint": "Use a two-value membership test.",
+    "sql": "SELECT order_id,\n       status\nFROM orders\nWHERE status IN ('cancelled',\n                 'pending')\nORDER BY ordered_on DESC,\n         order_id;",
+    "why": "The two statuses form a set of allowed values."
+  },
+  {
+    "file": "easy/09_price_spread.sql",
+    "level": "easy",
+    "title": "Price spread",
+    "question": "For each department return department, lowest, highest list prices.",
+    "hint": "Use two aggregate functions with the same grouping key.",
+    "sql": "SELECT department,\n       MIN(list_price) AS lowest,\n       MAX(list_price) AS highest\nFROM products\nGROUP BY department;",
+    "why": "Each group contributes a single range."
+  },
+  {
+    "file": "easy/10_menu_audit.sql",
+    "level": "easy",
+    "title": "Menu audit",
+    "question": "Return one row with total_drinks, country_count and mean_price rounded to 2 decimal places.",
+    "hint": "Count different countries separately from rows.",
+    "sql": "SELECT COUNT(*) AS total_drinks,\n       COUNT(DISTINCT country) AS country_count,\n       ROUND(AVG(price), 2) AS mean_price\nFROM drinks;",
+    "why": "Only the country count needs duplicate removal."
+  },
+  {
+    "file": "medium/11_receipts.sql",
+    "level": "medium",
+    "title": "Receipts",
+    "question": "For every paid order show order_id, customer_name, including names that repeat. Sort by order_id.",
+    "hint": "Link the buyer to the order by ID.",
+    "sql": "SELECT order_id,\n       customer_name\nFROM orders\nJOIN customers USING(customer_id)\nWHERE status = 'paid'\nORDER BY order_id;",
+    "why": "Names do not uniquely identify people or orders."
+  },
+  {
+    "file": "medium/12_plant_quantities.sql",
+    "level": "medium",
+    "title": "Plant quantities",
+    "question": "Return drink_name, ingredient, amount for plant ingredients with amount at least 10. Use no subquery.",
+    "hint": "Match recipe lines to ingredient types.",
+    "sql": "SELECT drink_name,\n       ingredient,\n       amount\nFROM formula\nJOIN ingredients USING(ingredient)\nWHERE type = 'plant'\n  AND amount >= 10;",
+    "why": "The ingredient label is the shared key."
+  },
+  {
+    "file": "medium/13_busy_cities.sql",
+    "level": "medium",
+    "title": "Busy cities",
+    "question": "For each known city with at least two registered customers show city, customer_count.",
+    "hint": "Exclude NULL before grouping. Check size after grouping.",
+    "sql": "SELECT city,\n       COUNT(*) AS customer_count\nFROM customers\nWHERE city IS NOT NULL\nGROUP BY city\nHAVING COUNT(*) >= 2;",
+    "why": "Customer counts require no order data."
+  },
+  {
+    "file": "medium/14_expensive_teas.sql",
+    "level": "medium",
+    "title": "Expensive teas",
+    "question": "Return drink_name, price for teas costing more than at least one coffee.",
+    "hint": "Compare the price to the set of coffee prices.",
+    "sql": "SELECT drink_name,\n       price\nFROM drinks\nWHERE category = 'tea'\n  AND price > ANY\n    (SELECT price\n     FROM drinks\n     WHERE category = 'coffee');",
+    "why": "One lower coffee price is enough."
+  },
+  {
+    "file": "medium/15_order_totals.sql",
+    "level": "medium",
+    "title": "Order totals",
+    "question": "Return order_id, amount for paid orders worth at least 20. Sort by amount descending then order_id ascending.",
+    "hint": "Sum quantity times the actual selling price per order.",
+    "sql": "SELECT order_id,\n       SUM(qty * unit_price) AS amount\nFROM orders\nJOIN lines USING(order_id)\nWHERE status = 'paid'\nGROUP BY order_id\nHAVING SUM(qty * unit_price) >= 20\nORDER BY amount DESC,\n         order_id;",
+    "why": "Each line contributes its extended amount.",
+    "wrong": "SELECT order_id,SUM(qty*list_price) AS amount FROM orders JOIN lines USING(order_id) JOIN products USING(product_id) WHERE status='paid' GROUP BY order_id HAVING SUM(qty*list_price)>=20 ORDER BY amount DESC,order_id"
+  },
+  {
+    "file": "medium/16_no_review.sql",
+    "level": "medium",
+    "title": "No review",
+    "question": "Show drink_name for drinks with an offer but no rating.",
+    "hint": "Start from offers and rule out matching ratings.",
+    "sql": "SELECT o.drink_name\nFROM offers o\nWHERE NOT EXISTS\n    (SELECT 1\n     FROM ratings r\n     WHERE r.drink_name = o.drink_name);",
+    "why": "A drink without either entry is outside the candidate list."
+  },
+  {
+    "file": "medium/17_mixed_baskets.sql",
+    "level": "medium",
+    "title": "Mixed baskets",
+    "question": "Return order_id for paid orders containing products from at least two departments.",
+    "hint": "Count distinct department values per order.",
+    "sql": "SELECT order_id\nFROM orders\nJOIN lines USING(order_id)\nJOIN products USING(product_id)\nWHERE status = 'paid'\nGROUP BY order_id\nHAVING COUNT(DISTINCT department) >= 2;",
+    "why": "Two products from the same department only count once."
+  },
+  {
+    "file": "medium/18_price_match.sql",
+    "level": "medium",
+    "title": "Price match",
+    "question": "For every product at the same list price as Mug, excluding Mug itself, show product_id, product_name. Assume one Mug.",
+    "hint": "Look up the benchmark by name, then exclude that name.",
+    "sql": "SELECT product_id,\n       product_name\nFROM products\nWHERE list_price =\n    (SELECT list_price\n     FROM products\n     WHERE product_name = 'Mug')\n  AND product_name <> 'Mug';",
+    "why": "The source product also matches its own price."
+  },
+  {
+    "file": "medium/19_double_list.sql",
+    "level": "medium",
+    "title": "Double list",
+    "question": "Return drink_name for drinks appearing in offers or ratings, once per name, in alphabetical order.",
+    "hint": "Stack the two sources without retaining duplicates.",
+    "sql": "SELECT drink_name\nFROM offers\nUNION\nSELECT drink_name\nFROM ratings\nORDER BY drink_name;",
+    "why": "UNION removes names shared by both lists."
+  },
+  {
+    "file": "medium/20_popular_ingredients.sql",
+    "level": "medium",
+    "title": "Popular ingredients",
+    "question": "For each ingredient used in at least two drinks, return ingredient, uses, total_amount. Sort uses descending then ingredient ascending.",
+    "hint": "Each ingredient occurs at most once per recipe.",
+    "sql": "SELECT ingredient,\n       COUNT(*) AS uses,\n       SUM(amount) AS total_amount\nFROM formula\nGROUP BY ingredient\nHAVING COUNT(*) >= 2\nORDER BY uses DESC,\n         ingredient;",
+    "why": "Quantity and number of uses describe different things."
+  },
+  {
+    "file": "hard/21_zero_spend.sql",
+    "level": "hard",
+    "title": "Zero spend",
+    "question": "For every customer return customer_id, customer_name, spent across paid orders, zero if none. Sort by customer_id.",
+    "hint": "Keep all buyers and restrict orders inside the join. Replace a missing sum with zero.",
+    "sql": "SELECT c.customer_id,\n       c.customer_name,\n       COALESCE(SUM(l.qty * l.unit_price), 0) AS spent\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nAND o.status = 'paid'\nLEFT JOIN lines l USING(order_id)\nGROUP BY c.customer_id,\n         c.customer_name\nORDER BY c.customer_id;",
+    "why": "Filtering after the join can remove people without paid orders.",
+    "wrong": "SELECT customer_id,customer_name,SUM(qty*unit_price) AS spent FROM customers JOIN orders USING(customer_id) JOIN lines USING(order_id) WHERE status='paid' GROUP BY customer_id,customer_name ORDER BY customer_id"
+  },
+  {
+    "file": "hard/22_local_bargains.sql",
+    "level": "hard",
+    "title": "Local bargains",
+    "question": "Return product_id, department, list_price for products cheaper than the mean of their own department.",
+    "hint": "Compare to the average for the current department.",
+    "sql": "SELECT p.product_id,\n       p.department,\n       p.list_price\nFROM products p\nWHERE p.list_price <\n    (SELECT AVG(x.list_price)\n     FROM products x\n     WHERE x.department = p.department);",
+    "why": "The benchmark changes with the outer row."
+  },
+  {
+    "file": "hard/23_tea_ceiling.sql",
+    "level": "hard",
+    "title": "Tea ceiling",
+    "question": "Show drink_name, price for coffees strictly more expensive than every tea and containing no milk.",
+    "hint": "Combine a set comparison and an absence check.",
+    "sql": "SELECT d.drink_name,\n       d.price\nFROM drinks d\nWHERE d.category = 'coffee'\n  AND d.price > ALL\n    (SELECT price\n     FROM drinks\n     WHERE category = 'tea')\n  AND NOT EXISTS\n    (SELECT 1\n     FROM formula f\n     WHERE f.drink_name = d.drink_name\n       AND f.ingredient = 'milk');",
+    "why": "A coffee without a recipe also has no recorded milk."
+  },
+  {
+    "file": "hard/24_cancelled_only.sql",
+    "level": "hard",
+    "title": "Cancelled only",
+    "question": "Show product_id, product_name for products appearing on at least one cancelled order and on no paid order. Pending orders do not matter.",
+    "hint": "Check two conditions against the same product ID.",
+    "sql": "SELECT p.product_id,\n       p.product_name\nFROM products p\nWHERE EXISTS\n    (SELECT 1\n     FROM lines l\n     JOIN orders o USING(order_id)\n     WHERE l.product_id = p.product_id\n       AND status = 'cancelled')\n  AND NOT EXISTS\n    (SELECT 1\n     FROM lines l\n     JOIN orders o USING(order_id)\n     WHERE l.product_id = p.product_id\n       AND status = 'paid');",
+    "why": "A cancelled line alone cannot rule out another paid purchase."
+  },
+  {
+    "file": "hard/25_best_sellers.sql",
+    "level": "hard",
+    "title": "Best sellers",
+    "question": "Return product_id, units for every product tied for the largest total quantity sold in paid orders.",
+    "hint": "Compute product totals first. Compare totals to the biggest one.",
+    "sql": "WITH sold AS\n  (SELECT product_id,\n          SUM(qty) AS units\n   FROM lines\n   JOIN orders USING(order_id)\n   WHERE status = 'paid'\n   GROUP BY product_id)\nSELECT product_id,\n       units\nFROM sold\nWHERE units =\n    (SELECT MAX(units)\n     FROM sold);",
+    "why": "A maximum over individual lines would ignore repeat sales."
+  },
+  {
+    "file": "hard/26_paired_names.sql",
+    "level": "hard",
+    "title": "Paired names",
+    "question": "Show every pair of drinks from different countries at exactly the same price. Return a_name, b_name with the alphabetically smaller name first. No duplicate pairs.",
+    "hint": "Use two aliases. Order names in the matching condition.",
+    "sql": "SELECT a.drink_name AS a_name,\n       b.drink_name AS b_name\nFROM drinks a\nJOIN drinks b ON a.price = b.price\nAND a.country <> b.country\nAND a.drink_name < b.drink_name;",
+    "why": "One direction per pair avoids mirrored results."
+  },
+  {
+    "file": "hard/27_latest_checkout.sql",
+    "level": "hard",
+    "title": "Latest checkout",
+    "question": "Return customer_id, order_id for the most recent paid date of each paying customer. Keep all orders tied on that date.",
+    "hint": "Use a maximum restricted to paid orders for the same buyer.",
+    "sql": "SELECT o.customer_id,\n       o.order_id\nFROM orders o\nWHERE o.status = 'paid'\n  AND o.ordered_on =\n    (SELECT MAX(x.ordered_on)\n     FROM orders x\n     WHERE x.customer_id = o.customer_id\n       AND x.status = 'paid');",
+    "why": "A later cancellation must not hide a paid date.",
+    "wrong": "SELECT customer_id,MAX(order_id) AS order_id FROM orders WHERE status='paid' GROUP BY customer_id"
+  },
+  {
+    "file": "hard/28_one_activity_list.sql",
+    "level": "hard",
+    "title": "One activity list",
+    "question": "For every drink with an offer or rating return drink_name, discount, stars. Retain missing fields as NULL. Sort by name.",
+    "hint": "Choose a join that preserves unmatched names from both sides.",
+    "sql": "SELECT drink_name,\n       discount,\n       stars\nFROM offers\nFULL JOIN ratings USING(drink_name)\nORDER BY drink_name;",
+    "why": "USING produces one shared key for both unmatched sides."
+  },
+  {
+    "file": "hard/29_loyal_buyers.sql",
+    "level": "hard",
+    "title": "Loyal buyers",
+    "question": "Show customer_id, order_count for buyers with two or more distinct paid orders containing Office products.",
+    "hint": "A single order can have multiple Office lines.",
+    "sql": "SELECT customer_id,\n       COUNT(DISTINCT order_id) AS order_count\nFROM orders\nJOIN lines USING(order_id)\nJOIN products USING(product_id)\nWHERE status = 'paid'\n  AND department = 'Office'\nGROUP BY customer_id\nHAVING COUNT(DISTINCT order_id) >= 2;",
+    "why": "The unit being counted is a qualifying order."
+  },
+  {
+    "file": "hard/30_recipe_labels.sql",
+    "level": "hard",
+    "title": "Recipe labels",
+    "question": "Return drink_name, label for all drinks. Use missing for no recipe, dairy for recipes with any dairy, otherwise other.",
+    "hint": "Test for absence first and membership second.",
+    "sql": "SELECT d.drink_name,\n       CASE\n           WHEN NOT EXISTS\n                  (SELECT 1\n                   FROM formula f\n                   WHERE f.drink_name = d.drink_name) THEN 'missing'\n           WHEN EXISTS\n                  (SELECT 1\n                   FROM formula f\n                   JOIN ingredients USING(ingredient)\n                   WHERE f.drink_name = d.drink_name\n                     AND type = 'dairy') THEN 'dairy'\n           ELSE 'other'\n       END AS label\nFROM drinks d;",
+    "why": "An existence check avoids multiplying output rows."
+  },
+  {
+    "file": "challenge/31_shared_winners.sql",
+    "level": "challenge",
+    "title": "Shared winners",
+    "question": "Return department, product_id, list_price for the top two distinct price levels of each department. Include all ties and singleton departments. Sort by department, price descending, product_id ascending.",
+    "hint": "Count distinct higher prices in the same department.",
+    "sql": "SELECT p.department,\n       p.product_id,\n       p.list_price\nFROM products p\nWHERE\n    (SELECT COUNT(DISTINCT x.list_price)\n     FROM products x\n     WHERE x.department = p.department\n       AND x.list_price > p.list_price) < 2\nORDER BY p.department,\n         p.list_price DESC,\n         p.product_id;",
+    "why": "At most one higher price level means first or second place."
+  },
+  {
+    "file": "challenge/32_order_benchmark.sql",
+    "level": "challenge",
+    "title": "Order benchmark",
+    "question": "Return order_id, amount for paid orders above the mean total of all paid orders. Use actual sales prices.",
+    "hint": "Aggregate lines to orders before calculating the average.",
+    "sql": "WITH totals AS\n  (SELECT order_id,\n          SUM(qty * unit_price) AS amount\n   FROM orders\n   JOIN lines USING(order_id)\n   WHERE status = 'paid'\n   GROUP BY order_id)\nSELECT order_id,\n       amount\nFROM totals\nWHERE amount >\n    (SELECT AVG(amount)\n     FROM totals);",
+    "why": "The mean needs one input per order."
+  },
+  {
+    "file": "challenge/33_first_purchase.sql",
+    "level": "challenge",
+    "title": "First purchase",
+    "question": "Return customer_id, order_id, amount for the first paid order of each paying customer. Earliest date wins, then smallest order_id. Sort by customer_id.",
+    "hint": "Eliminate a candidate when the buyer has an earlier paid (date, ID) pair.",
+    "sql": "SELECT o.customer_id,\n       o.order_id,\n       SUM(l.qty * l.unit_price) AS amount\nFROM orders o\nJOIN lines l USING(order_id)\nWHERE o.status = 'paid'\n  AND NOT EXISTS\n    (SELECT 1\n     FROM orders x\n     WHERE x.customer_id = o.customer_id\n       AND x.status = 'paid'\n       AND (x.ordered_on, x.order_id) < (o.ordered_on, o.order_id))\nGROUP BY o.customer_id,\n         o.order_id\nORDER BY o.customer_id;",
+    "why": "A two-field comparison resolves same-day checkouts."
+  },
+  {
+    "file": "challenge/34_every_office_item.sql",
+    "level": "challenge",
+    "title": "Every office item",
+    "question": "Return customer_id of customers who have bought every Office product across their paid orders. A single order need not cover all products.",
+    "hint": "Is there any required product they have never paid for?",
+    "sql": "SELECT c.customer_id\nFROM customers c\nWHERE NOT EXISTS\n    (SELECT 1\n     FROM products p\n     WHERE p.department = 'Office'\n       AND NOT EXISTS\n         (SELECT 1\n          FROM orders o\n          JOIN lines l USING(order_id)\n          WHERE o.customer_id = c.customer_id\n            AND o.status = 'paid'\n            AND l.product_id = p.product_id));",
+    "why": "Missing even one required product disqualifies the buyer."
+  },
+  {
+    "file": "challenge/35_revenue_share.sql",
+    "level": "challenge",
+    "title": "Revenue share",
+    "question": "Return department, pct of total paid revenue for every department, including zero. Round percentages to two decimals and sort by department.",
+    "hint": "Start with the full list of departments. Aggregate sales separately before dividing.",
+    "sql": "WITH rev AS\n  (SELECT department,\n          SUM(qty * unit_price) AS amount\n   FROM products\n   JOIN lines USING(product_id)\n   JOIN orders USING(order_id)\n   WHERE status = 'paid'\n   GROUP BY department)\nSELECT department,\n       ROUND(100.0 * COALESCE(amount, 0) /\n               (SELECT SUM(amount)\n                FROM rev), 2) AS pct\nFROM\n  (SELECT DISTINCT department\n   FROM products) d\nLEFT JOIN rev USING(department)\nORDER BY department;",
+    "why": "One summary per department prevents repeated totals. Both datasets have paid revenue."
+  },
+  {
+    "file": "challenge/36_exclusive_recipe.sql",
+    "level": "challenge",
+    "title": "Exclusive recipe",
+    "question": "Return ingredient, drink_count for ingredients used by at least two coffees and no tea. Count only coffee drinks.",
+    "hint": "Check the coffee and tea counts separately for each ingredient.",
+    "sql": "SELECT ingredient,\n       COUNT(*) AS drink_count\nFROM formula\nJOIN drinks USING(drink_name)\nGROUP BY ingredient\nHAVING COUNT(*) >= 2\nAND COUNT(*) = COUNT(CASE\n                         WHEN category = 'coffee' THEN 1\n                     END);",
+    "why": "The menu contains only tea and coffee. Every usage must be coffee."
+  },
+  {
+    "file": "challenge/37_discount_audit.sql",
+    "level": "challenge",
+    "title": "Discount audit",
+    "question": "For each paid order with any line below current list price, show order_id, savings. Sum only positive discounts times quantity. Sort by savings descending then order_id ascending.",
+    "hint": "Filter discounted lines before aggregating.",
+    "sql": "SELECT order_id,\n       SUM((list_price - unit_price) * qty) AS savings\nFROM products\nJOIN lines USING(product_id)\nJOIN orders USING(order_id)\nWHERE status = 'paid'\n  AND list_price > unit_price\nGROUP BY order_id\nORDER BY savings DESC,\n         order_id;",
+    "why": "A higher-than-list sale must never offset another line's savings."
+  },
+  {
+    "file": "challenge/38_coffee_podium.sql",
+    "level": "challenge",
+    "title": "Coffee podium",
+    "question": "For each ingredient used by two or more coffees, return ingredient, drink_name, amount for every coffee at its second highest distinct coffee amount. Skip groups without a second level. Sort by ingredient then drink_name.",
+    "hint": "Limit both candidates and competitors to coffee. Exactly one distinct amount should be greater.",
+    "sql": "WITH c AS\n  (SELECT f.*\n   FROM formula f\n   JOIN drinks USING(drink_name)\n   WHERE category = 'coffee')\nSELECT ingredient,\n       drink_name,\n       amount\nFROM c\nWHERE\n    (SELECT COUNT(DISTINCT x.amount)\n     FROM c x\n     WHERE x.ingredient = c.ingredient\n       AND x.amount > c.amount) = 1\nORDER BY ingredient,\n         drink_name;",
+    "why": "Counting distinct higher amounts preserves ties without confusing the two highest rows with two levels.",
+    "wrong": "SELECT ingredient,drink_name,amount FROM formula WHERE amount=(SELECT MAX(amount) FROM formula) ORDER BY ingredient,drink_name"
+  },
+  {
+    "file": "challenge/39_city_champions.sql",
+    "level": "challenge",
+    "title": "City champions",
+    "question": "For each known city, show city, customer_id, spent of all top spenders on paid orders. Exclude non-paying customers. Keep ties and sort by city then customer_id.",
+    "hint": "Compute one total per customer first, then test against peers in the same city.",
+    "sql": "WITH t AS\n  (SELECT city,\n          customer_id,\n          SUM(qty * unit_price) AS spent\n   FROM customers\n   JOIN orders USING(customer_id)\n   JOIN lines USING(order_id)\n   WHERE status = 'paid'\n     AND city IS NOT NULL\n   GROUP BY city,\n            customer_id)\nSELECT city,\n       customer_id,\n       spent\nFROM t\nWHERE spent =\n    (SELECT MAX(x.spent)\n     FROM t x\n     WHERE x.city = t.city)\nORDER BY city,\n         customer_id;",
+    "why": "Customer IDs keep buyers with the same name separate."
+  },
+  {
+    "file": "challenge/40_repeat_baskets.sql",
+    "level": "challenge",
+    "title": "Repeat baskets",
+    "question": "Find product pairs appearing together on at least two distinct paid orders. Return first_id, second_id, shared_orders with smaller product ID first. Sort by shared_orders descending, then first_id, second_id ascending.",
+    "hint": "Pair lines within each order, then count how often each pair occurred.",
+    "sql": "SELECT a.product_id AS first_id,\n       b.product_id AS second_id,\n       COUNT(*) AS shared_orders\nFROM lines a\nJOIN lines b ON a.order_id = b.order_id\nAND a.product_id < b.product_id\nJOIN orders o ON o.order_id = a.order_id\nWHERE o.status = 'paid'\nGROUP BY a.product_id,\n         b.product_id\nHAVING COUNT(*) >= 2\nORDER BY shared_orders DESC,\n         first_id,\n         second_id;",
+    "why": "A product appears once per order. Each ordered pair contributes once per shared basket."
+  }
+]

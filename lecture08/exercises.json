@@ -1,0 +1,164 @@
+[
+  {
+    "file": "warmups/01_recipe.sql",
+    "title": "Read a recipe",
+    "question": "From formula show ingredient, amount for latte. Sort ingredient A to Z.",
+    "hint": "Filter on drink_name in formula. Text goes in single quotes.",
+    "sql": "SELECT ingredient, amount\nFROM formula\nWHERE drink_name = 'latte'\nORDER BY ingredient;",
+    "why": "Each recipe row already contains the amount. No second table is needed."
+  },
+  {
+    "file": "warmups/02_types.sql",
+    "title": "Identify the lookup key",
+    "question": "Return ingredient, type for dairy ingredients.",
+    "hint": "Find the table that contains both requested columns. Match type with =.",
+    "sql": "SELECT ingredient, type\nFROM ingredients\nWHERE type = 'dairy';",
+    "why": "The ingredient name identifies one row in the lookup table."
+  },
+  {
+    "file": "warmups/03_prices.sql",
+    "title": "Your first join",
+    "question": "Show drink_name, price, ingredient for every recipe row. Include only matches.",
+    "hint": "FROM table_a a JOIN table_b b ON a.key = b.key",
+    "sql": "SELECT d.drink_name, d.price, f.ingredient\nFROM drinks d JOIN formula f ON d.drink_name = f.drink_name;",
+    "why": "A price repeats once per ingredient because each output row describes one recipe line."
+  },
+  {
+    "file": "warmups/04_amounts.sql",
+    "title": "Join on ingredient",
+    "question": "For each recipe row show drink_name, ingredient, type, amount.",
+    "hint": "Try JOIN ingredients USING (ingredient).",
+    "sql": "SELECT f.drink_name, f.ingredient, i.type, f.amount\nFROM formula f JOIN ingredients i USING (ingredient);",
+    "why": "The ingredient column connects each recipe line to its type."
+  },
+  {
+    "file": "warmups/05_join.sql",
+    "title": "Exam practice · mocha",
+    "question": "Show ingredient, type for mocha. Use a join without a subquery.",
+    "hint": "Join on ingredient. Filter the recipe table by drink_name.",
+    "sql": "SELECT i.ingredient, i.type\nFROM formula f JOIN ingredients i ON i.ingredient = f.ingredient\nWHERE f.drink_name = 'mocha';",
+    "why": "The recipe already has the drink name, so only two tables are needed."
+  },
+  {
+    "file": "practice/06_three.sql",
+    "title": "Follow both keys",
+    "question": "For every dairy ingredient in a coffee, return drink_name, country, ingredient. One row per matching pair.",
+    "hint": "Join drinks to formula to ingredients. Check both category and type.",
+    "sql": "SELECT d.drink_name, d.country, i.ingredient\nFROM drinks d JOIN formula f USING (drink_name)\nJOIN ingredients i USING (ingredient)\nWHERE d.category = 'coffee' AND i.type = 'dairy';",
+    "why": "Category belongs to the drink. Type belongs to the ingredient."
+  },
+  {
+    "file": "practice/07_distinct.sql",
+    "title": "One row per drink",
+    "question": "Return drink_name once for each drink that uses dairy. Sort A to Z.",
+    "hint": "A recipe can have both cream and milk. Remove duplicate output names.",
+    "sql": "SELECT DISTINCT f.drink_name\nFROM formula f JOIN ingredients i USING (ingredient)\nWHERE i.type = 'dairy'\nORDER BY f.drink_name;",
+    "why": "DISTINCT removes repeated names after matching dairy lines."
+  },
+  {
+    "file": "practice/08_cross.sql",
+    "title": "Build a tasting grid",
+    "question": "Pair every tea with every dairy ingredient, including pairs absent from formula. Return drink_name, ingredient.",
+    "hint": "CROSS JOIN makes all pairs. Then restrict both sides.",
+    "sql": "SELECT d.drink_name, i.ingredient\nFROM drinks d CROSS JOIN ingredients i\nWHERE d.category = 'tea' AND i.type = 'dairy';",
+    "why": "This is a list of possible combinations. Actual recipes do not restrict it."
+  },
+  {
+    "file": "practice/09_left.sql",
+    "title": "Keep incomplete recipes",
+    "question": "Return drink_name, ingredient for every drink and its recipe lines. Keep a NULL ingredient for each drink without a recipe.",
+    "hint": "Start with drinks on the left of LEFT JOIN.",
+    "sql": "SELECT d.drink_name, f.ingredient\nFROM drinks d LEFT JOIN formula f ON f.drink_name = d.drink_name;",
+    "why": "Unmatched left rows survive with NULL on the right."
+  },
+  {
+    "file": "practice/10_outer.sql",
+    "title": "Count including zero",
+    "question": "Return drink_name, ingredient_count for every drink, including zero.",
+    "hint": "COUNT(right_table.key) skips the NULL placeholder.",
+    "sql": "SELECT d.drink_name, COUNT(f.ingredient) AS ingredient_count\nFROM drinks d LEFT JOIN formula f USING (drink_name)\nGROUP BY d.drink_name;",
+    "why": "COUNT(*) would give an empty recipe one row.",
+    "wrong": "SELECT d.drink_name, COUNT(*) AS ingredient_count FROM drinks d LEFT JOIN formula f USING(drink_name) GROUP BY d.drink_name"
+  },
+  {
+    "file": "practice/11_unused.sql",
+    "title": "Find unused ingredients",
+    "question": "Return ingredient for ingredients with no matching formula row. Try RIGHT JOIN.",
+    "hint": "Preserve ingredients on the right. Test a column from formula for NULL.",
+    "sql": "SELECT i.ingredient\nFROM formula f RIGHT JOIN ingredients i ON i.ingredient = f.ingredient\nWHERE f.drink_name IS NULL;",
+    "why": "A missing recipe match leaves the formula side empty."
+  },
+  {
+    "file": "practice/12_on_filter.sql",
+    "title": "Keep every drink",
+    "question": "Show drink_name, amount of milk for every drink. Leave amount NULL if milk is absent.",
+    "hint": "Put the milk condition in ON so unmatched drinks survive.",
+    "sql": "SELECT d.drink_name, f.amount\nFROM drinks d LEFT JOIN formula f\n  ON d.drink_name = f.drink_name AND f.ingredient = 'milk';",
+    "why": "A WHERE condition on the matched ingredient would drop drinks without milk."
+  },
+  {
+    "file": "practice/13_full.sql",
+    "title": "Reconcile two lists",
+    "question": "Use offers(drink_name, discount) and ratings(drink_name, stars). Return drink_name, discount, stars for every name in either list, with NULL for missing values.",
+    "hint": "FULL JOIN with USING gives one shared name even for unmatched rows.",
+    "sql": "SELECT drink_name, discount, stars\nFROM offers FULL JOIN ratings USING (drink_name);",
+    "why": "Full joins keep unmatched rows from both lists."
+  },
+  {
+    "file": "practice/14_self.sql",
+    "title": "Compare two drinks",
+    "question": "Return first_drink, second_drink for pairs from the same country. Show each pair once, alphabetically smaller name first.",
+    "hint": "Use two aliases and compare names with < to avoid mirrored pairs.",
+    "sql": "SELECT a.drink_name AS first_drink, b.drink_name AS second_drink\nFROM drinks a JOIN drinks b\n  ON a.country = b.country AND a.drink_name < b.drink_name;",
+    "why": "A strict ordering prevents both self-pairs and reversed duplicates."
+  },
+  {
+    "file": "practice/15_equal_price.sql",
+    "title": "Find price twins",
+    "question": "Return first_drink, second_drink, price for different drinks with the same price. Smaller name first within each pair, no mirrored pairs.",
+    "hint": "Join a table to itself on equal price. Order the two names inside ON.",
+    "sql": "SELECT a.drink_name AS first_drink, b.drink_name AS second_drink, a.price\nFROM drinks a JOIN drinks b\n  ON a.price = b.price AND a.drink_name < b.drink_name;",
+    "why": "Equal price defines a match. The name comparison picks one direction."
+  },
+  {
+    "file": "practice/16_natural.sql",
+    "title": "Inspect shared columns",
+    "question": "Use a NATURAL JOIN between formula and ingredients. Return drink_name, ingredient for plant ingredients.",
+    "hint": "Check which column names the two tables share before joining.",
+    "sql": "SELECT drink_name, ingredient\nFROM formula NATURAL JOIN ingredients\nWHERE type = 'plant';",
+    "why": "Here only ingredient is shared. Explicit USING is safer if schemas change."
+  },
+  {
+    "file": "practice/17_union.sql",
+    "title": "Make a name index",
+    "question": "Combine every drink and ingredient name as a single column name. Remove duplicates.",
+    "hint": "Use UNION between two one-column queries. Name the first column with AS.",
+    "sql": "SELECT drink_name AS name FROM drinks\nUNION\nSELECT ingredient FROM ingredients;",
+    "why": "UNION collapses the name milk when it appears in both lists."
+  },
+  {
+    "file": "practice/18_union_all.sql",
+    "title": "Keep repeat entries",
+    "question": "Stack drink_name from offers and ratings into a single drink_name column. Keep every occurrence.",
+    "hint": "Use UNION ALL when a name in two lists should appear twice.",
+    "sql": "SELECT drink_name FROM offers\nUNION ALL\nSELECT drink_name FROM ratings;",
+    "why": "The duplicate tells you a drink appears in both sources."
+  },
+  {
+    "file": "practice/19_summary.sql",
+    "title": "Summarize recipe coverage",
+    "question": "For each country with a recipe return country, drinks_used, lines. Count distinct drinks with recipes and total formula lines. Sort by country.",
+    "hint": "Compare COUNT(DISTINCT d.drink_name) with COUNT(*).",
+    "sql": "SELECT d.country, COUNT(DISTINCT d.drink_name) AS drinks_used, COUNT(*) AS lines\nFROM drinks d JOIN formula f USING (drink_name)\nGROUP BY d.country\nORDER BY d.country;",
+    "why": "A drink may contribute many lines but only one distinct drink."
+  },
+  {
+    "file": "final.sql",
+    "title": "Final · ingredient coverage",
+    "question": "Return ingredient, type, coffee_count for every ingredient. Count only coffee drinks using it, including zero for unused or tea-only ingredients. Sort by coffee_count descending then ingredient ascending.",
+    "hint": "Preserve the ingredient list through both joins. Count a key from the filtered drink side.",
+    "sql": "SELECT i.ingredient, i.type, COUNT(d.drink_name) AS coffee_count\nFROM ingredients i LEFT JOIN formula f USING (ingredient)\nLEFT JOIN drinks d ON d.drink_name = f.drink_name AND d.category = 'coffee'\nGROUP BY i.ingredient, i.type\nORDER BY coffee_count DESC, i.ingredient;",
+    "why": "Filtering in ON keeps tea-only ingredients. Counting the matched drink key excludes tea lines and missing matches.",
+    "wrong": "SELECT ingredient,type,count(*) coffee_count FROM ingredients JOIN formula USING(ingredient) JOIN drinks USING(drink_name) WHERE category='coffee' GROUP BY ingredient,type ORDER BY coffee_count DESC,ingredient"
+  }
+]

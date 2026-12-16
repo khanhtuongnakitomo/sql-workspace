@@ -1,0 +1,165 @@
+[
+  {
+    "file": "warmups/01_lookup.sql",
+    "title": "Find a single value",
+    "question": "Return country for flat white using the drinks table.",
+    "hint": "Filter by the exact lowercase name including its space.",
+    "sql": "SELECT country FROM drinks WHERE drink_name = 'flat white';",
+    "why": "A primary key lookup returns at most one row. That makes this useful inside another query."
+  },
+  {
+    "file": "warmups/02_baseline.sql",
+    "title": "Calculate a benchmark",
+    "question": "Return the overall average price as mean_price. Do not round.",
+    "hint": "One aggregate without GROUP BY gives a single result.",
+    "sql": "SELECT AVG(price) AS mean_price FROM drinks;",
+    "why": "The benchmark should change whenever prices change."
+  },
+  {
+    "file": "warmups/03_above.sql",
+    "title": "Embed the benchmark",
+    "question": "Return drink_name, price for drinks above the menu average.",
+    "hint": "Compare price with a parenthesized SELECT AVG(...).",
+    "sql": "SELECT drink_name, price FROM drinks\nWHERE price > (SELECT AVG(price) FROM drinks);",
+    "why": "The average is shared by all outer rows."
+  },
+  {
+    "file": "warmups/04_scalar.sql",
+    "title": "Exam practice · flat white",
+    "question": "Return drink_name for every drink from the same country as flat white, including flat white.",
+    "hint": "Use the country lookup from warm-up 1 inside WHERE.",
+    "sql": "SELECT drink_name FROM drinks\nWHERE country = (SELECT country FROM drinks WHERE drink_name = 'flat white');",
+    "why": "The country is looked up dynamically. Hard-coding Australia fails when the source changes."
+  },
+  {
+    "file": "warmups/05_maximum.sql",
+    "title": "Keep the highest price",
+    "question": "Return drink_name, price for every drink sharing the maximum menu price.",
+    "hint": "Compare with MAX(price) rather than taking the first sorted row.",
+    "sql": "SELECT drink_name, price FROM drinks\nWHERE price = (SELECT MAX(price) FROM drinks);",
+    "why": "Equality keeps every drink tied at the top."
+  },
+  {
+    "file": "practice/06_milk.sql",
+    "title": "Use a list",
+    "question": "Return drink_name, price for drinks containing milk. Practise IN.",
+    "hint": "The inner query returns one column of drink names from formula.",
+    "sql": "SELECT drink_name, price FROM drinks\nWHERE drink_name IN (SELECT drink_name FROM formula WHERE ingredient = 'milk');",
+    "why": "IN accepts a list that can contain several rows."
+  },
+  {
+    "file": "practice/07_in.sql",
+    "title": "Nested membership",
+    "question": "Return drink_name once for each drink using any dairy ingredient. Practise two levels of IN.",
+    "hint": "First find dairy ingredient names. Then find the drinks that use them.",
+    "sql": "SELECT drink_name FROM drinks\nWHERE drink_name IN (\n  SELECT drink_name FROM formula\n  WHERE ingredient IN (SELECT ingredient FROM ingredients WHERE type = 'dairy')\n);",
+    "why": "Each outer drink occurs once even if several ingredients qualify."
+  },
+  {
+    "file": "practice/08_exclude.sql",
+    "title": "Exclude matches",
+    "question": "Return drink_name for drinks without a formula. Use NOT IN with the non-null key.",
+    "hint": "Compare drink names to the complete list from formula.",
+    "sql": "SELECT drink_name FROM drinks\nWHERE drink_name NOT IN (SELECT drink_name FROM formula);",
+    "why": "The formula key cannot contain NULL, so this exclusion is safe."
+  },
+  {
+    "file": "practice/09_nulls.sql",
+    "title": "A missing list entry",
+    "question": "A supplied blocklist(drink_name) has a NULL entry. Return drink_name for all drinks except explicitly listed names. Use NOT IN safely.",
+    "hint": "Use IS NOT NULL inside the subquery before NOT IN.",
+    "sql": "SELECT drink_name FROM drinks\nWHERE drink_name NOT IN (SELECT drink_name FROM blocklist WHERE drink_name IS NOT NULL);",
+    "why": "A NULL in the list would otherwise turn a non-match into unknown.",
+    "wrong": "SELECT drink_name FROM drinks WHERE drink_name NOT IN (SELECT drink_name FROM blocklist)"
+  },
+  {
+    "file": "practice/10_all.sql",
+    "title": "Exam practice · Italy",
+    "question": "Return drink_name, price for drinks more expensive than every drink from Italy. Use a strict comparison.",
+    "hint": "Use > ALL with the Italian prices. Equality does not qualify.",
+    "sql": "SELECT drink_name, price FROM drinks\nWHERE price > ALL (SELECT price FROM drinks WHERE country = 'Italy');",
+    "why": "Every comparison must be true. Even a tie with the highest Italian price fails.",
+    "wrong": "SELECT drink_name,price FROM drinks WHERE price>ANY(SELECT price FROM drinks WHERE country='Italy')"
+  },
+  {
+    "file": "practice/11_any.sql",
+    "title": "Compare with at least one",
+    "question": "Return drink_name for drinks cheaper than at least one tea.",
+    "hint": "Use < ANY with a single column of tea prices.",
+    "sql": "SELECT drink_name FROM drinks\nWHERE price < ANY (SELECT price FROM drinks WHERE category = 'tea');",
+    "why": "Only one tea has to be more expensive. Tea drinks themselves are eligible."
+  },
+  {
+    "file": "practice/12_bounds.sql",
+    "title": "Between two benchmarks",
+    "question": "Return drink_name for prices above the cheapest tea but below the most expensive tea. Both boundaries are strict.",
+    "hint": "Use two scalar aggregates, joined by AND.",
+    "sql": "SELECT drink_name FROM drinks\nWHERE price > (SELECT MIN(price) FROM drinks WHERE category = 'tea')\n  AND price < (SELECT MAX(price) FROM drinks WHERE category = 'tea');",
+    "why": "The two comparisons refer to the same tea population."
+  },
+  {
+    "file": "practice/13_empty.sql",
+    "title": "Reason about an empty set",
+    "question": "No drink is from Iceland. Return drink_name where price is greater than ALL prices from Iceland. Keep the ALL comparison for this experiment.",
+    "hint": "Test > ALL against the empty query before trying MAX.",
+    "sql": "SELECT drink_name FROM drinks\nWHERE price > ALL (SELECT price FROM drinks WHERE country = 'Iceland');",
+    "why": "ALL is true for an empty set. MAX of no rows returns NULL, which behaves differently."
+  },
+  {
+    "file": "practice/14_having.sql",
+    "title": "Compare country means",
+    "question": "Return country, avg_price for countries whose unrounded average price exceeds the overall menu average.",
+    "hint": "Place the subquery in HAVING and compare it to the group average.",
+    "sql": "SELECT country, AVG(price) AS avg_price FROM drinks\nGROUP BY country\nHAVING AVG(price) > (SELECT AVG(price) FROM drinks);",
+    "why": "Each country has its own mean. All groups use one global benchmark."
+  },
+  {
+    "file": "practice/15_derived.sql",
+    "title": "Average the counts",
+    "question": "Count formula rows per drink with a recipe. Return the unrounded average of those counts as mean_lines.",
+    "hint": "Give a grouped SELECT an alias in FROM, then average its count column.",
+    "sql": "SELECT AVG(n) AS mean_lines\nFROM (SELECT drink_name, COUNT(*) AS n FROM formula GROUP BY drink_name) AS sizes;",
+    "why": "The inner result has one row per recipe. Drinks without a recipe are excluded."
+  },
+  {
+    "file": "practice/16_largest.sql",
+    "title": "Largest recipe by line count",
+    "question": "Return drink_name, line_count for every recipe with the most distinct ingredients. Keep ties.",
+    "hint": "Compute a count per drink first. Compare it with the maximum of those counts.",
+    "sql": "WITH sizes AS (\n  SELECT drink_name, COUNT(*) AS line_count FROM formula GROUP BY drink_name\n) SELECT drink_name, line_count FROM sizes\nWHERE line_count = (SELECT MAX(line_count) FROM sizes);",
+    "why": "Each ingredient occurs once per drink. Counting lines measures variety, not quantity."
+  },
+  {
+    "file": "practice/17_regions.sql",
+    "title": "Membership across countries",
+    "question": "Return distinct country values for countries that have both a tea and a coffee. Sort alphabetically.",
+    "hint": "Filter to coffee and use IN for countries with tea.",
+    "sql": "SELECT DISTINCT country FROM drinks\nWHERE category = 'coffee' AND country IN (SELECT country FROM drinks WHERE category = 'tea')\nORDER BY country;",
+    "why": "The two requirements can be satisfied by different rows in the same country."
+  },
+  {
+    "file": "practice/18_single.sql",
+    "title": "Compare against another drink",
+    "question": "Return drink_name, price for drinks priced above latte but no higher than mocha. Sort by price then drink_name ascending.",
+    "hint": "Look up the two prices separately. Make the upper comparison inclusive.",
+    "sql": "SELECT drink_name, price FROM drinks\nWHERE price > (SELECT price FROM drinks WHERE drink_name = 'latte')\n  AND price <= (SELECT price FROM drinks WHERE drink_name = 'mocha')\nORDER BY price, drink_name;",
+    "why": "Both boundaries change with the source data. Only the upper endpoint is allowed."
+  },
+  {
+    "file": "practice/19_mixed.sql",
+    "title": "Filter a set and compare",
+    "question": "Return drink_name for coffee drinks containing milk that cost more than the mean tea price.",
+    "hint": "Combine a category check, membership test and scalar comparison with AND.",
+    "sql": "SELECT drink_name FROM drinks\nWHERE category = 'coffee'\n  AND drink_name IN (SELECT drink_name FROM formula WHERE ingredient = 'milk')\n  AND price > (SELECT AVG(price) FROM drinks WHERE category = 'tea');",
+    "why": "The benchmark comes from tea, even though the outer results are coffees."
+  },
+  {
+    "file": "final.sql",
+    "title": "Final · premium dairy drinks",
+    "question": "Find drinks containing dairy that cost more than every tea. Exclude the country of flat white. Return drink_name, price once per drink. Sort by price descending then drink_name ascending. Use independent subqueries.",
+    "hint": "Build three independent results first. You need a list of names, a list of prices and one country.",
+    "sql": "SELECT drink_name, price FROM drinks\nWHERE drink_name IN (\n  SELECT drink_name FROM formula JOIN ingredients USING (ingredient) WHERE type = 'dairy'\n) AND price > ALL (SELECT price FROM drinks WHERE category = 'tea')\n  AND country <> (SELECT country FROM drinks WHERE drink_name = 'flat white')\nORDER BY price DESC, drink_name;",
+    "why": "The outer table has one row per drink. Membership prevents duplicate dairy matches. The two comparisons independently restrict price and origin.",
+    "wrong": "SELECT drink_name,price FROM drinks WHERE price>ANY(SELECT price FROM drinks WHERE category='tea') ORDER BY price DESC,drink_name"
+  }
+]

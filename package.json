@@ -1,0 +1,14 @@
+{
+  "name": "sql-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node workspace/server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@fontsource-variable/open-sans": "^5.3.1",
+    "bootstrap-icons": "^1.13.2"
+  }
+}

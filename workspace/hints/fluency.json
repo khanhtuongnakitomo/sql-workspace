@@ -1,0 +1,202 @@
+{
+  "easy/01_p_names.sql": {
+    "clue": "Try `FROM products` after the two column names. Run it once to see every product before adding `WHERE`.",
+    "hint": "Try `LIKE 'M%'` to match names starting with M. Adapt the letter and add `ORDER BY` after the filter.",
+    "why": "`LIKE 'P%'` requires an uppercase P first, followed by zero or more characters. Putting `%` first would check the ending instead. `ORDER BY product_name` puts the matches in alphabetical order."
+  },
+  "easy/02_small_menu.sql": {
+    "clue": "Look at `category` and `price` together. Would a tea priced at 5 pass a price check alone?",
+    "hint": "Use `AND` to combine the category check with a range such as `price BETWEEN 2 AND 5`.",
+    "why": "`category = 'coffee'` removes teas even if their prices fit. `BETWEEN 4 AND 6` includes both endpoints. Sorting by `drink_name` keeps each country beside the correct drink."
+  },
+  "easy/03_unknown_city.sql": {
+    "clue": "Inspect `city` in the `customers` table. SQL stores an unknown city as `NULL`, which is different from an empty string.",
+    "hint": "Try `column_name IS NULL` in the filter. Leave `NULL` unquoted.",
+    "why": "`NULL` means the city is unknown, so `city = NULL` cannot produce a true comparison. `IS NULL` detects missing cities directly and keeps the matching customers."
+  },
+  "easy/04_january_receipts.sql": {
+    "clue": "Test your filter with two dates. Does it include January 31 and exclude February 1?",
+    "hint": "For a whole month, try `ordered_on >= start_date AND ordered_on < next_month`. Write a date as `DATE '2026-03-01'`.",
+    "why": "The lower bound includes January 1, and the upper bound stops just before February 1. That covers all of January, including the 31st. The status check keeps only paid orders."
+  },
+  "easy/05_milk_quantities.sql": {
+    "clue": "Find `milk` in the `ingredient` column of `formula`. Imagine two recipes both using 80 units and decide which name comes first.",
+    "hint": "Combine a text check with `amount >= minimum`. To break ties, use `ORDER BY quantity DESC, name ASC` with the right column names.",
+    "why": "`formula` records one ingredient per recipe line, so only milk lines matter. `>= 80` includes exactly 80 units. `DESC` puts larger amounts first, and `drink_name` sorts tied rows alphabetically."
+  },
+  "easy/06_sticker_sale.sql": {
+    "clue": "Imagine a Home product priced at $100. After taking $15 off, what percentage of the original price would you pay?",
+    "hint": "For 10% off, try `ROUND(list_price * 0.90, 2) AS sale_price`. Adjust the multiplier for this discount.",
+    "why": "The Home filter picks the products on sale. A 15% discount leaves 85% of the original price, so multiplying by `0.85` gives the amount the buyer pays. `ROUND` keeps two decimal places."
+  },
+  "easy/07_outside_italy.sql": {
+    "clue": "Try listing the countries for coffee first. Notice how many times the same country can appear in `drinks`.",
+    "hint": "Use `<>` to exclude a value and `SELECT DISTINCT column_name` to keep one copy of each result.",
+    "why": "The two `WHERE` conditions keep only coffees from outside Italy. `DISTINCT` applies to the selected column, so several qualifying drinks from one country produce a single name. `ORDER BY` sorts those names."
+  },
+  "easy/08_unsettled.sql": {
+    "clue": "Check which column records the checkout date. You can sort by `ordered_on` even if you leave it out of the displayed columns.",
+    "hint": "Try `status IN ('value1', 'value2')`. Put the date first in `ORDER BY` and use `DESC` for newest first.",
+    "why": "`IN` keeps a row if its status matches either listed value. The query sorts by date from newest to oldest, then by increasing ID for orders on the same date."
+  },
+  "easy/09_price_spread.sql": {
+    "clue": "Look at the Home products together. Which column would you scan to find both ends of their price range?",
+    "hint": "Try `MIN(column_name)` and `MAX(column_name)` in the same `SELECT`. Use `GROUP BY` for the column that defines each group.",
+    "why": "`GROUP BY department` puts products from the same department together. `MIN` and `MAX` find the endpoints of that group’s price range. The two `AS` clauses give the results their required names."
+  },
+  "easy/10_menu_audit.sql": {
+    "clue": "Think about two drinks from the same country. How much should each count change when you add the second drink?",
+    "hint": "Compare `COUNT(*)` with `COUNT(DISTINCT column_name)`. Use `ROUND(AVG(column_name), 2)` for the mean.",
+    "why": "Without `GROUP BY`, the whole menu produces one summary row. `COUNT(*)` counts every drink, while `COUNT(DISTINCT country)` counts each country once. `AVG` uses every price before `ROUND` rounds the result."
+  },
+  "medium/11_receipts.sql": {
+    "clue": "Trace one paid receipt in `orders`. Which table has the buyer’s name, and which column appears in both tables?",
+    "hint": "When both tables share a key name, try `JOIN other_table USING (shared_id)`. Filter on the order’s status.",
+    "why": "`customer_id` connects each order to exactly one customer. Filtering for paid orders keeps one row per paid receipt, so a name can appear several times. Sorting by `order_id` puts the receipts in order."
+  },
+  "medium/12_plant_quantities.sql": {
+    "clue": "Find the tables that hold `amount` and `type`. Which column appears in both?",
+    "hint": "Try `JOIN ingredients USING (shared_column)` with the column the two tables share. Use `AND` for the two checks.",
+    "why": "Joining on `ingredient` adds the correct type to each recipe line. The filter keeps plant ingredients and includes amounts of exactly 10. Each matching line already has a drink name and amount."
+  },
+  "medium/13_busy_cities.sql": {
+    "clue": "Start with `customers`. Would someone who registered but never placed an order still count toward their city?",
+    "hint": "Use `WHERE` to check for known cities and `HAVING COUNT(*) >= minimum` to filter whole groups.",
+    "why": "`WHERE city IS NOT NULL` removes customers with unknown cities before grouping. Each row represents one registered customer, so `COUNT(*)` measures the size of each city group. `HAVING` keeps groups of two or more."
+  },
+  "medium/14_expensive_teas.sql": {
+    "clue": "Imagine coffees costing $3 and $8. Would a $5 tea qualify even though one coffee costs more?",
+    "hint": "Try `price > ANY (SELECT price FROM drinks WHERE ...)`. Keep the tea and coffee filters in separate queries.",
+    "why": "The outer query considers only teas, and the inner query lists coffee prices. `> ANY` is true as soon as one coffee costs less than the tea. A more expensive coffee cannot cancel that match."
+  },
+  "medium/15_order_totals.sql": {
+    "clue": "Imagine a receipt with two $12 lines. At what point can you decide whether the receipt reaches $20?",
+    "hint": "Use `SUM(qty * unit_price)` for a receipt total. Test the total in `HAVING` after grouping by order.",
+    "why": "The join connects each paid order to its lines. Multiplying the quantity by the actual checkout price gives each line’s value. `HAVING` tests the sum for the entire order, so several small purchases can reach 20 together."
+  },
+  "medium/16_no_review.sql": {
+    "clue": "A missing review means there is no matching row in `ratings`. What would happen if you started by keeping only drinks with a rating?",
+    "hint": "Start from `offers` and try `NOT EXISTS (SELECT 1 FROM ratings r WHERE ...)`. Match the inner name to the current offer.",
+    "why": "Starting with offers excludes drinks that were never on offer. For each offer, `NOT EXISTS` keeps it only when the search for a rating with the same name finds no rows. The actual star value never matters."
+  },
+  "medium/17_mixed_baskets.sql": {
+    "clue": "Follow one `order_id` through `lines` to `products`. Would a pen and a pad from the same department make a mixed basket?",
+    "hint": "Join through `lines` and group by `order_id`. Use `COUNT(DISTINCT column_name)` in `HAVING` to count different departments.",
+    "why": "The two joins attach a department to every item in each paid order. `DISTINCT` makes two Office items count as one department. `HAVING` keeps orders that span at least two departments."
+  },
+  "medium/18_price_match.sql": {
+    "clue": "Try finding just the price of Mug using `products`. How could the rest of your query use that value if it changed tomorrow?",
+    "hint": "Put the price lookup in parentheses after `list_price =`. Add a separate `<>` check for the product name.",
+    "why": "There is only one Mug, so the inner query returns a single price to compare with each product. Mug also matches its own price. The name check removes that row while keeping other products at the same price."
+  },
+  "medium/19_double_list.sql": {
+    "clue": "Write a one-column list of names from `offers` and another from `ratings`. What should happen to a name that appears in both?",
+    "hint": "Put `UNION` between the two one-column queries. Place a single `ORDER BY` at the end.",
+    "why": "`UNION` combines the names from both sources and removes duplicates. A drink with both an offer and a rating appears once. The final `ORDER BY` sorts the combined list."
+  },
+  "medium/20_popular_ingredients.sql": {
+    "clue": "Imagine two recipes using 10 and 20 units of the same ingredient. What would `uses` and `total_amount` mean here?",
+    "hint": "Group by `ingredient` and calculate both `COUNT(*)` and `SUM(amount)`. Put the minimum count in `HAVING`.",
+    "why": "The key on `formula` allows each ingredient only once per drink. Within an ingredient group, the row count gives the number of drinks and the sum gives the total quantity. `HAVING` drops ingredients used only once."
+  },
+  "hard/21_zero_spend.sql": {
+    "clue": "Find a customer with no orders in the sample data. Check that their row stays visible as you add purchase details.",
+    "hint": "Use `LEFT JOIN` from customers to orders and then to lines. Put the paid check in `ON` and try `COALESCE(sum_value, 0)`.",
+    "why": "Both left joins keep customers who lack matching paid purchases. Putting the status check in `WHERE` would lose those customers. `SUM` adds the line values for each buyer, and `COALESCE` turns a missing total into zero."
+  },
+  "hard/22_local_bargains.sql": {
+    "clue": "Pick one Office product and list the prices you would use to judge it. What would change if you picked a Home product instead?",
+    "hint": "Give `products` a different alias inside `SELECT AVG(...)`. Link the two aliases with a department check in the inner `WHERE`.",
+    "why": "The inner query uses the current product’s department to choose which prices to average. That average includes the current product itself. The strict `<` comparison leaves out prices equal to the average."
+  },
+  "hard/23_tea_ceiling.sql": {
+    "clue": "Picture a recipe with both milk and beans. Would finding a line for beans be enough to prove the drink has no milk?",
+    "hint": "Try `> ALL (SELECT ...)` for the prices. Use a separate `NOT EXISTS` to search for milk in the current drink’s recipe.",
+    "why": "`> ALL` requires the coffee to beat every tea price, so a tie fails. `NOT EXISTS` rejects a coffee if even one of its recipe lines lists milk. A coffee with no recorded recipe also passes the milk check."
+  },
+  "hard/24_cancelled_only.sql": {
+    "clue": "Follow one item through `lines` to see its order history. A product can appear on both cancelled and paid receipts.",
+    "hint": "Use `EXISTS` for a cancelled purchase and `NOT EXISTS` for a paid one. In both searches, connect the lines to the current product.",
+    "why": "Joining lines to orders reveals the status of each purchase. The first search requires a cancellation, and the second rules out any paid sale of that product. Pending purchases affect neither test."
+  },
+  "hard/25_best_sellers.sql": {
+    "clue": "Imagine one product sells three units twice and another sells five units once. Which should win, and why?",
+    "hint": "Use `WITH sold AS (...)` to give the paid totals a name. Compare each total with `MAX(units)` from that same result.",
+    "why": "`sold` sums every paid quantity for each product, including repeat purchases. The outer query keeps every total equal to the largest one. That preserves tied winners even when they sold in different orders."
+  },
+  "hard/26_paired_names.sql": {
+    "clue": "Sketch two drinks side by side. Each output row needs a name from each drink, and swapping them would describe the same pair.",
+    "hint": "Try `FROM drinks a JOIN drinks b ON ...`. A condition like `a.name < b.name` keeps only one direction for each pair.",
+    "why": "The aliases let the query compare two drinks from the same table. A pair must have equal prices and different countries. The name comparison puts the earlier name first and rules out the reversed pair."
+  },
+  "hard/27_latest_checkout.sql": {
+    "clue": "Compare `ordered_on` with `order_id` in `orders`. A larger receipt number can belong to an earlier purchase.",
+    "hint": "Try a `MAX(ordered_on)` lookup linked by `customer_id`. Apply the paid condition both inside and outside the lookup.",
+    "why": "The inner query finds the latest paid date for the current buyer, so a later cancellation cannot move that date. The outer query keeps all paid orders on that date. Two checkouts on the same day can both qualify."
+  },
+  "hard/28_one_activity_list.sql": {
+    "clue": "Sketch a row for a drink with only an offer and another with only a rating. Which fields would be empty in each row?",
+    "hint": "Try `FULL JOIN ... USING (shared_column)` to keep unmatched rows and produce one shared name column.",
+    "why": "`FULL JOIN` keeps names from either list and combines matching entries into one row. `USING` supplies the name even when it appears on only one side. The missing discount or star count stays `NULL`."
+  },
+  "hard/29_loyal_buyers.sql": {
+    "clue": "Follow one customer’s paid purchases through `lines` to `products`. Which ID represents one purchase?",
+    "hint": "Group by buyer and use `COUNT(DISTINCT order_id)` in the output and in `HAVING`.",
+    "why": "The joins reveal which lines come from paid Office purchases. Several qualifying lines can belong to one order, so `DISTINCT` counts that order only once. `HAVING` keeps buyers with at least two such orders."
+  },
+  "hard/30_recipe_labels.sql": {
+    "clue": "Compare a drink with no recipe to a drink made only with beans. Neither has dairy, but should they get the same label?",
+    "hint": "Try `CASE WHEN ... THEN ... WHEN ... THEN ... ELSE ... END`. Use `EXISTS` checks tied to the current drink.",
+    "why": "The first branch catches drinks with no recipe rows. For the remaining drinks, a match to any dairy ingredient gives the dairy label and `ELSE` handles everything left. Testing for a match keeps one row per drink even when several ingredients qualify."
+  },
+  "challenge/31_shared_winners.sql": {
+    "clue": "Imagine prices of 30, 30, 20 and 10 in one department. Which products would you lose if you kept only the first two rows?",
+    "hint": "For each product, try `COUNT(DISTINCT x.list_price)` over higher prices in the same department. How many higher levels can second place have?",
+    "why": "The highest price has zero higher levels, and the second highest has one. The `< 2` test keeps both levels, including a department with only one price. Counting distinct prices gives tied products the same position."
+  },
+  "challenge/32_order_benchmark.sql": {
+    "clue": "Imagine one receipt has five lines and another has one. How much weight should each receipt have in the mean?",
+    "hint": "Build `WITH totals AS (...)` with one `SUM(qty * unit_price)` per paid order. Use `AVG(amount)` on those totals.",
+    "why": "`totals` combines checkout lines into a single amount for each paid receipt. Averaging those amounts gives every receipt equal weight, whatever its number of lines. The strict `>` test excludes receipts exactly at the mean."
+  },
+  "challenge/33_first_purchase.sql": {
+    "clue": "Try finding one buyer’s first paid receipt before calculating its amount. Would the lowest `order_id` always give you the earliest date?",
+    "hint": "Use `NOT EXISTS` to search for an earlier paid order by the same buyer. PostgreSQL can compare pairs with `(date_a, id_a) < (date_b, id_b)`.",
+    "why": "The pair comparison checks dates first and compares IDs only when the dates tie. `NOT EXISTS` keeps a paid order when the buyer has no earlier paid pair. The final sum adds the checkout values of that order’s lines."
+  },
+  "challenge/34_every_office_item.sql": {
+    "clue": "Make a checklist of Office product IDs for one customer. Buying the same pen twice still ticks only one box.",
+    "hint": "Nest one `NOT EXISTS` inside another. Search the Office list for a product lacking a paid line for this customer.",
+    "why": "The inner `NOT EXISTS` identifies an Office product missing from the buyer’s paid purchases. The outer `NOT EXISTS` keeps a buyer only if that search finds no missing product. The buyer can complete the list across several orders."
+  },
+  "challenge/35_revenue_share.sql": {
+    "clue": "Work through a department with $20 of a $100 total. Which amount changes for the next department, and which one stays fixed?",
+    "hint": "Build paid revenue per department, then `LEFT JOIN` it to a list of all departments. Try `100.0 * part / total` before rounding.",
+    "why": "`rev` sums paid sales by department, and the separate department list keeps groups with no sales. `COALESCE` gives those groups zero revenue. Every share uses the same total revenue and is rounded only after division."
+  },
+  "challenge/36_exclusive_recipe.sql": {
+    "clue": "An ingredient might appear in two coffees and a tea. If you removed tea rows at the start, how would you spot that ingredient?",
+    "hint": "Compare `COUNT(*)` with `COUNT(CASE WHEN category = 'coffee' THEN 1 END)` inside each ingredient group.",
+    "why": "The join tells you which drinks use each ingredient. `COUNT` skips the `NULL` that `CASE` returns for tea, so the two counts match only when every use is coffee. The minimum of two rows then guarantees two different coffee drinks."
+  },
+  "challenge/37_discount_audit.sql": {
+    "clue": "Compare `unit_price` with `list_price` for a single item. If a buyer saved $2 per item and bought three, how much did that line save?",
+    "hint": "Check `list_price > unit_price` before grouping. Multiply each positive price difference by the line quantity inside `SUM`.",
+    "why": "The joins put the current list price and checkout price on the same line. Keeping only discounted lines from paid orders prevents higher prices from cancelling out savings. Each order’s total includes the saving on every discounted unit."
+  },
+  "challenge/38_coffee_podium.sql": {
+    "clue": "Imagine four coffees using 90, 90, 80 and 80 units of milk. Think about which drinks share second place.",
+    "hint": "Build a coffee-only set with `WITH`. For each row, count the distinct larger amounts for its ingredient and test whether that count equals one.",
+    "why": "The query uses only coffee recipes for both sides of the comparison. A second-place amount has exactly one distinct amount above it, even if several coffees share first place. This keeps all second-place ties and skips ingredients with just one amount."
+  },
+  "challenge/39_city_champions.sql": {
+    "clue": "Consider two buyers with the same name and two cities with different spending patterns. Which columns identify one buyer and their competitors?",
+    "hint": "Group paid spending by `city` and `customer_id` in a `WITH` query. Look up `MAX(spent)` using the current row’s city.",
+    "why": "The first query excludes unknown cities and totals paid purchases by customer ID, keeping namesakes separate. The inner lookup finds the highest total in the current city. Equality keeps every buyer who ties for that amount."
+  },
+  "challenge/40_repeat_baskets.sql": {
+    "clue": "Sketch a basket with a pen, a pad and a clip. List the pairs by hand, treating pen with pad and pad with pen as the same pair.",
+    "hint": "Join `lines` to itself on the same `order_id` and require `a.product_id < b.product_id`. Group the resulting paid rows by the two product IDs.",
+    "why": "The ID comparison excludes self-pairs and reversed copies. Each product appears once per order, so a pair contributes exactly one row per shared paid order. `HAVING` keeps pairs with at least two such orders."
+  }
+}

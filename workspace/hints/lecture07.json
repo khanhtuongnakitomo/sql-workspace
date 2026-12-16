@@ -1,0 +1,22 @@
+{
+  "warmups/01_all.sql": "Start with `SELECT`. SQL has a one-character shortcut for all the columns in a table.",
+  "warmups/02_columns.sql": "Look at the headers in `drinks`. Replace the shortcut for all columns with the two names you want, in order.",
+  "warmups/03_italy.sql": "Find `Italy` in a sample row. The header above it tells you which column to test.",
+  "warmups/04_price.sql": "Use `black` as a boundary check. It costs exactly 6, so should it pass your test?",
+  "warmups/05_tea.sql": "Look at `mint`. Its name gives no clue that it's a tea, so check which column tells you.",
+  "practice/06_logic.sql": "Try your rule on `latte`. It's from Italy but costs only 5, so should it pass your test?",
+  "practice/07_in.sql": "Try the country check first. Then look at `mint` to see why a second check is needed.",
+  "practice/08_like.sql": "Compare `latte` and `mocha`. The same letter appears in different positions, and sometimes nothing follows it.",
+  "practice/09_pattern.sql": "Draw four slots on paper and put `t` in the last one. How many slots must match exactly one character each?",
+  "practice/10_null.sql": "Compare the notes for `mint` and `latte`. An empty string `''` is a value even when the cell looks blank.",
+  "practice/11_distinct.sql": "Start with just the country column. If you include drink names too, the rows for Italy will all look different.",
+  "practice/12_range.sql": "Try sorting `black` and `iced` by hand in dataset A. Both cost 6, so what decides which comes first?",
+  "practice/13_labels.sql": "Check the arithmetic on a drink costing 5. A 10% increase should add 0.50 to the original price.",
+  "practice/14_totals.sql": "Imagine the whole menu as one group. Start with one calculation over that group, then add the others alongside it.",
+  "practice/15_count.sql": "Make two tallies as you scan `specials`. Which tallies should increase when you reach `latte` and its empty string?",
+  "practice/16_groups.sql": "Imagine putting all the Italian drinks in one pile and all the Spanish drinks in another. Which column decides the pile?",
+  "practice/17_having.sql": "First display the number of drinks beside each country's average. At what point can you tell a country has too few drinks?",
+  "practice/18_filter_groups.sql": "Spain has two drinks priced at 3 and 8. How many should contribute to Spain's count after the price test?",
+  "practice/19_view.sql": "Inspect `coffee_menu` first. The `category` column is absent because the view already takes care of that choice.",
+  "final.sql": "Look at Spain's two coffees. Which prices should you use to decide whether Spain qualifies for the report?"
+}

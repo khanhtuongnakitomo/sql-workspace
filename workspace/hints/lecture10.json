@@ -1,0 +1,22 @@
+{
+  "warmups/01_fixed.sql": "Inspect `drinks` and find the column that tells you where each drink comes from. An Italian tea counts just as much as an Italian coffee.",
+  "warmups/02_count.sql": "Look up `mocha` in `formula`. If the café doubles its milk amount, should the number of ingredients change?",
+  "warmups/03_per_drink.sql": "In warm-up 2, which part of your query limited the count to `mocha`? Think about what the current menu row could supply in its place.",
+  "warmups/04_peer_mean.sql": "Try your first warm-up again for a drink from Spain. Which part of that calculation would need to change as you move through the menu?",
+  "warmups/05_listed.sql": "Try checking `mocha` by hand. Once you find its first recipe line, would reading the remaining lines change your decision?",
+  "practice/06_correlate.sql": "Put each drink's price next to its `local_mean` from warm-up 4. Decide which pairs you would keep before adding the filter.",
+  "practice/07_exists.sql": "Imagine a new ingredient arrives before the café has written any recipes for it. Which table would contain its name on day one?",
+  "practice/08_dairy.sql": "Look up `cream` in `formula` and `ingredients`. What does each table tell you that you cannot learn from the other?",
+  "practice/09_no_milk.sql": "Look at the beans in the `latte` recipe. Why would a test that only looks for an ingredient other than milk accidentally let this drink through?",
+  "practice/10_other.sql": "Imagine a menu with only one drink. If your test still finds a matching price, which row did it accidentally count?",
+  "practice/11_country_max.sql": "Cover all the other countries and work out the winners for Italy. How could you change the comparison group as you move from drink to drink?",
+  "practice/12_max.sql": "Pick the milk line for `latte`. Should it compete with beans in the same drink or with milk in other drinks?",
+  "practice/13_no_higher.sql": "Imagine two teas tied for first place. Would finding the other tea at the same price be a reason to exclude either one?",
+  "practice/14_derived.sql": "Sketch a small lookup table showing a country and its mean price. How many rows for Italy would let each Italian drink match exactly once?",
+  "practice/15_case.sql": "Think about what happens to a drink without a recipe if you check for a match in `WHERE`. Where could you put the test so you can still label that row?",
+  "practice/16_tiers.sql": "Start with the price and local mean side by side. If a country has just one drink, which label should it get?",
+  "practice/17_coverage.sql": "Start by listing ingredients before looking at recipes. Check that an ingredient used only in tea still has a place in that list.",
+  "practice/18_all_dairy.sql": "Make a checklist from the dairy rows in `ingredients`. For one drink, try ticking each item using only that drink's recipe lines.",
+  "practice/19_coffee_max.sql": "Look at how much milk `matcha` uses. Could a tea change which coffee wins if you wait until the end to filter the menu?",
+  "final.sql": "Imagine two coffees use the same ingredient in different amounts. If you keep only the larger amount first, how many coffees will you have left to count?"
+}

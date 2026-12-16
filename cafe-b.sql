@@ -1,0 +1,16 @@
+UPDATE drinks SET price=9 WHERE drink_name='flat white';
+UPDATE drinks SET price=7 WHERE drink_name='iced';
+UPDATE drinks SET country='Spain' WHERE drink_name='flat white';
+UPDATE formula SET amount=90 WHERE drink_name='latte' AND ingredient='milk';
+INSERT INTO drinks VALUES ('vanilla',8,'Japan','coffee'),('milk',8,'Japan','coffee'),('solo',4,'France','tea');
+INSERT INTO formula VALUES ('vanilla','cream',20),('milk','milk',90),('solo','cream',70);
+INSERT INTO ingredients VALUES ('cocoa','plant');
+INSERT INTO drinks VALUES ('espresso',7,'Italy','coffee'),('oolong',5,'France','tea'),('brew',8,'Canada','coffee');
+INSERT INTO formula VALUES ('brew','beans',20),('vanilla','milk',85),('espresso','beans',25);
+INSERT INTO offers VALUES ('iced',15),('short',5);
+INSERT INTO ratings VALUES ('short',3),('flat white',5);
+INSERT INTO blocklist VALUES ('iced');
+INSERT INTO ingredients VALUES ('syrup','sweet');
+INSERT INTO formula VALUES ('vanilla','syrup',15),('solo','syrup',40);
+UPDATE drinks SET price=7.50 WHERE drink_name='espresso';
+INSERT INTO drinks VALUES ('piccolo',7.25,'France','coffee');

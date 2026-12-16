@@ -1,0 +1,542 @@
+[
+  {
+    "file": "easy/01_catalogue.sql",
+    "level": "easy",
+    "title": "Movie catalogue",
+    "question": "From movies, return movie_id and title in that order for every movie. Sort by movie_id ascending.",
+    "hint": "List the two columns after `SELECT`, separated by a comma. Put the table after `FROM` and finish with `ORDER BY movie_id`.",
+    "sql": "SELECT movie_id, title\nFROM movies\nORDER BY movie_id;",
+    "why": "The column list after `SELECT` controls the order of the headings. With no `WHERE` filter, every movie appears. `ORDER BY` sorts in ascending order by default."
+  },
+  {
+    "file": "easy/02_sci_fi.sql",
+    "level": "easy",
+    "title": "Science fiction night",
+    "question": "From movies, return movie_id, title and released for movies in the Sci-Fi genre. Sort by movie_id ascending.",
+    "hint": "Place `WHERE` between `FROM` and `ORDER BY`. Compare `genre` to a text value in single quotes.",
+    "sql": "SELECT movie_id, title, released\nFROM movies\nWHERE genre = 'Sci-Fi'\nORDER BY movie_id;",
+    "why": "The condition keeps rows whose `genre` matches the exact text `'Sci-Fi'`. You can use a column to filter rows without displaying it."
+  },
+  {
+    "file": "easy/03_short_films.sql",
+    "level": "easy",
+    "title": "Ninety minutes or less",
+    "question": "From movies, return movie_id, title and minutes for movies lasting at most 90 minutes. Sort by movie_id ascending.",
+    "hint": "Use `<=` for an inclusive upper limit. Compare `minutes` to a number without quotes.",
+    "sql": "SELECT movie_id, title, minutes\nFROM movies\nWHERE minutes <= 90\nORDER BY movie_id;",
+    "why": "The comparison `minutes <= 90` keeps shorter movies and movies lasting exactly 90 minutes. Using `<` would lose the movies on the boundary."
+  },
+  {
+    "file": "easy/04_group_bookings.sql",
+    "level": "easy",
+    "title": "Paid group bookings",
+    "question": "From bookings, return booking_id, screening_id and seats for paid bookings of at least 3 seats. Sort by booking_id ascending.",
+    "hint": "Combine the `status` and `seats` comparisons with `AND`. Use `>=` to include groups right at the minimum.",
+    "sql": "SELECT booking_id, screening_id, seats\nFROM bookings\nWHERE status = 'paid' AND seats >= 3\nORDER BY booking_id;",
+    "why": "Both tests must hold for the same booking. `AND` excludes unpaid groups and paid bookings with fewer than three seats."
+  },
+  {
+    "file": "easy/05_unpaid.sql",
+    "level": "easy",
+    "title": "Pending or cancelled",
+    "question": "From bookings, return booking_id and status for bookings with status pending or cancelled. Sort by booking_id ascending.",
+    "hint": "Use the pattern `column IN ('value1', 'value2')` in your `WHERE` clause.",
+    "sql": "SELECT booking_id, status\nFROM bookings\nWHERE status IN ('pending', 'cancelled')\nORDER BY booking_id;",
+    "why": "`IN` accepts a match with either listed value. A single status could never equal both values at once."
+  },
+  {
+    "file": "easy/06_p_titles.sql",
+    "level": "easy",
+    "title": "Titles beginning with P",
+    "question": "From movies, return movie_id and title for titles beginning with uppercase P. Sort by movie_id ascending.",
+    "hint": "Use `LIKE` with a quoted pattern. Put `%` wherever any number of characters can appear.",
+    "sql": "SELECT movie_id, title\nFROM movies\nWHERE title LIKE 'P%'\nORDER BY movie_id;",
+    "why": "`LIKE` matches case here. The leading `P` fixes the first character, while `%` allows zero or more characters after it."
+  },
+  {
+    "file": "easy/07_unknown_cities.sql",
+    "level": "easy",
+    "title": "Missing home cities",
+    "question": "From members, return member_id and member_name for members whose city is NULL. Sort by member_id ascending.",
+    "hint": "Use the test `column IS NULL` in `WHERE`. An equals sign cannot test for missing data.",
+    "sql": "SELECT member_id, member_name\nFROM members\nWHERE city IS NULL\nORDER BY member_id;",
+    "why": "An ordinary comparison with `NULL` produces an unknown result, which `WHERE` discards. `IS NULL` explicitly tests for a missing city."
+  },
+  {
+    "file": "easy/08_city_list.sql",
+    "level": "easy",
+    "title": "Cities on the mailing list",
+    "question": "From members, return each known city once in a single column named city. Omit NULL values and sort by city ascending.",
+    "hint": "Use `SELECT DISTINCT` with just the city column. Exclude missing cities with `IS NOT NULL`.",
+    "sql": "SELECT DISTINCT city\nFROM members\nWHERE city IS NOT NULL\nORDER BY city;",
+    "why": "`WHERE` removes unknown cities. `DISTINCT` compares the entire selected row, so including `member_id` would keep multiple entries for the same city."
+  },
+  {
+    "file": "easy/09_top_prices.sql",
+    "level": "easy",
+    "title": "Four priciest screenings",
+    "question": "From screenings, return screening_id and price for exactly four screenings. Sort by price descending, then screening_id ascending, and take the first four rows.",
+    "hint": "Use `ORDER BY` with `DESC` on the first column and `ASC` on the second. Put `LIMIT 4` at the end.",
+    "sql": "SELECT screening_id, price\nFROM screenings\nORDER BY price DESC, screening_id ASC\nLIMIT 4;",
+    "why": "`price DESC` places expensive screenings first. The unique `screening_id` settles ties before `LIMIT` selects the four rows."
+  },
+  {
+    "file": "easy/10_january_members.sql",
+    "level": "easy",
+    "title": "January sign-ups",
+    "question": "From members, return member_id, member_name and joined_on for members who joined from 1 to 31 January 2026 inclusive. Sort by joined_on ascending, then member_id ascending.",
+    "hint": "Use `BETWEEN` with two date literals joined by `AND`. Write a date in the form `DATE '2026-01-01'`.",
+    "sql": "SELECT member_id, member_name, joined_on\nFROM members\nWHERE joined_on BETWEEN DATE '2026-01-01' AND DATE '2026-01-31'\nORDER BY joined_on, member_id;",
+    "why": "`BETWEEN` includes both dates. Sorting by `member_id` within a date gives members who joined on the same day a consistent order."
+  },
+  {
+    "file": "easy/11_february_shows.sql",
+    "level": "easy",
+    "title": "All of February",
+    "question": "From screenings, return screening_id, room and starts_at for screenings starting in February 2026. Sort by starts_at ascending, then screening_id ascending.",
+    "hint": "Use `>=` for the first day of February and `<` for the first day of March. Write each boundary as a `DATE` literal.",
+    "sql": "SELECT screening_id, room, starts_at\nFROM screenings\nWHERE starts_at >= DATE '2026-02-01'\n  AND starts_at < DATE '2026-03-01'\nORDER BY starts_at, screening_id;",
+    "why": "`starts_at` includes a time. Stopping just before 1 March covers every time on 28 February, including the late screenings."
+  },
+  {
+    "file": "easy/12_member_price.sql",
+    "level": "easy",
+    "title": "Member ticket prices",
+    "question": "From screenings, return screening_id, price and member_price for every screening. Apply a 10% discount to price and round the result to two decimal places as member_price. Sort by screening_id ascending.",
+    "hint": "Multiply `price` by the fraction retained. Use `ROUND(expression, 2)` and label the result with `AS`.",
+    "sql": "SELECT screening_id, price,\n       ROUND(price * 0.90, 2) AS member_price\nFROM screenings\nORDER BY screening_id;",
+    "why": "A 10% discount leaves 90% of the original price. `ROUND` sets the result to two decimal places, and `AS member_price` labels the calculated column without changing stored prices."
+  },
+  {
+    "file": "easy/13_member_counts.sql",
+    "level": "easy",
+    "title": "Membership counts",
+    "question": "From members, return one row with member_count, known_city_count and city_count in that order. Count all members, members with a recorded city, and distinct recorded cities respectively.",
+    "hint": "Compare `COUNT(*)`, `COUNT(column)` and `COUNT(DISTINCT column)`. Use `AS` to label each value.",
+    "sql": "SELECT COUNT(*) AS member_count,\n       COUNT(city) AS known_city_count,\n       COUNT(DISTINCT city) AS city_count\nFROM members;",
+    "why": "`COUNT(*)` includes every member. `COUNT(city)` skips missing cities, while `COUNT(DISTINCT city)` also collapses repeated city names."
+  },
+  {
+    "file": "easy/14_paid_seats.sql",
+    "level": "easy",
+    "title": "Paid bookings and seats",
+    "question": "From bookings, return one row with paid_bookings and paid_seats in that order. Count the paid bookings and total the seats in those bookings.",
+    "hint": "Use `WHERE` to keep paid rows, then calculate `COUNT(*)` and `SUM(seats)` in the same `SELECT`.",
+    "sql": "SELECT COUNT(*) AS paid_bookings,\n       SUM(seats) AS paid_seats\nFROM bookings\nWHERE status = 'paid';",
+    "why": "`WHERE` restricts both calculations to paid bookings. `COUNT` counts the rows and `SUM` adds the number of seats across those rows."
+  },
+  {
+    "file": "easy/15_rating_summary.sql",
+    "level": "easy",
+    "title": "Average rating per movie",
+    "question": "From reviews, return movie_id, review_count and avg_stars for each movie with at least one review. Count its reviews and round its average stars to two decimal places. Sort by avg_stars descending, then movie_id ascending.",
+    "hint": "Use `GROUP BY movie_id`. Calculate `COUNT(*)` and `ROUND(AVG(stars), 2)` for each group, then sort using the rounded average’s alias.",
+    "sql": "SELECT movie_id,\n       COUNT(*) AS review_count,\n       ROUND(AVG(stars), 2) AS avg_stars\nFROM reviews\nGROUP BY movie_id\nORDER BY avg_stars DESC, movie_id;",
+    "why": "`GROUP BY` separates the reviews by movie before the calculations run. Every group has at least one review because the rows come from `reviews`. The final sort uses `movie_id` to break ties in the rounded averages."
+  },
+  {
+    "file": "medium/16_gold_schedule.sql",
+    "level": "medium",
+    "title": "Gold room schedule",
+    "question": "For each screening in the Gold room, return screening_id, title, starts_at and minutes. Sort by starts_at ascending, then screening_id ascending.",
+    "hint": "Use `JOIN movies USING (movie_id)` and filter on `room`. Keep the screening ID even if two shows have the same title.",
+    "sql": "SELECT screening_id, title, starts_at, minutes\nFROM screenings\nJOIN movies USING (movie_id)\nWHERE room = 'Gold'\nORDER BY starts_at, screening_id;",
+    "why": "Each screening points to one movie through `movie_id`. The join adds the film details while keeping a separate row for every show."
+  },
+  {
+    "file": "medium/17_group_tickets.sql",
+    "level": "medium",
+    "title": "Group tickets",
+    "question": "For each paid booking of at least three seats, return booking_id, member_name, seats and total_cost. Multiply the seats by the screening price. Sort by total_cost descending, then booking_id ascending.",
+    "hint": "Join `members` on `member_id` and `screenings` on `screening_id`. Use `seats * price AS total_cost` in the output.",
+    "sql": "SELECT booking_id, member_name, seats,\n       seats * price AS total_cost\nFROM bookings\nJOIN members USING (member_id)\nJOIN screenings USING (screening_id)\nWHERE status = 'paid' AND seats >= 3\nORDER BY total_cost DESC, booking_id;",
+    "why": "A member can place more than one booking. Keeping `booking_id` separate gives the cost of each purchase at that screening’s price."
+  },
+  {
+    "file": "medium/18_five_stars.sql",
+    "level": "medium",
+    "title": "Five-star reviews",
+    "question": "List each five-star review with its movie and reviewer. Return title, member_name, movie_id and member_id. Sort by title ascending, then movie_id ascending, then member_id ascending.",
+    "hint": "Start with `reviews`, join `movies` and `members` on their IDs, then use `WHERE stars = 5`.",
+    "sql": "SELECT title, member_name, movie_id, member_id\nFROM reviews\nJOIN movies USING (movie_id)\nJOIN members USING (member_id)\nWHERE stars = 5\nORDER BY title, movie_id, member_id;",
+    "why": "Each `movie_id` and `member_id` pair identifies one review. Joining those IDs to their own tables supplies both names without repeating a review for every screening."
+  },
+  {
+    "file": "medium/19_audience_counts.sql",
+    "level": "medium",
+    "title": "Three ways to count",
+    "question": "For each screening with a paid booking, return screening_id, booking_count, buyer_count and seats_sold. Count paid bookings, distinct paying members and total paid seats, respectively. Sort by screening_id ascending.",
+    "hint": "Filter to `paid` rows before grouping by `screening_id`. Try `COUNT(*)`, `COUNT(DISTINCT member_id)` and `SUM(seats)`.",
+    "sql": "SELECT screening_id,\n       COUNT(*) AS booking_count,\n       COUNT(DISTINCT member_id) AS buyer_count,\n       SUM(seats) AS seats_sold\nFROM bookings\nWHERE status = 'paid'\nGROUP BY screening_id\nORDER BY screening_id;",
+    "why": "A booking can cover several seats and a member can book twice. `COUNT(*)` counts purchases, `DISTINCT` counts each buyer once, and `SUM` adds every seat purchased."
+  },
+  {
+    "file": "medium/20_room_count.sql",
+    "level": "medium",
+    "title": "On multiple screens",
+    "question": "Find movies scheduled in at least two different rooms. Return movie_id, title and room_count, counting each room once per movie. Sort by room_count descending, then movie_id ascending.",
+    "hint": "Group by `movie_id` and `title`. Apply `HAVING COUNT(DISTINCT room) >= 2` to the groups.",
+    "sql": "SELECT movie_id, title, COUNT(DISTINCT room) AS room_count\nFROM movies\nJOIN screenings USING (movie_id)\nGROUP BY movie_id, title\nHAVING COUNT(DISTINCT room) >= 2\nORDER BY room_count DESC, movie_id;",
+    "why": "`DISTINCT` removes repeat visits to a room within each movie. `HAVING` checks the count after the screenings have been grouped."
+  },
+  {
+    "file": "medium/21_critics_picks.sql",
+    "level": "medium",
+    "title": "Audience picks",
+    "question": "Keep movies with at least two reviews and an unrounded mean rating of 4 or higher. Return movie_id, title, review_count and avg_stars. Round avg_stars to two decimal places for display. Sort by avg_stars descending, then movie_id ascending.",
+    "hint": "Use `HAVING` with both `COUNT(*)` and `AVG(stars)`. Put `ROUND(AVG(stars), 2)` only in the output.",
+    "sql": "SELECT movie_id, title, COUNT(*) AS review_count,\n       ROUND(AVG(stars), 2) AS avg_stars\nFROM movies\nJOIN reviews USING (movie_id)\nGROUP BY movie_id, title\nHAVING COUNT(*) >= 2 AND AVG(stars) >= 4\nORDER BY avg_stars DESC, movie_id;",
+    "why": "Both tests apply to the whole set of reviews for each movie. Filtering on `AVG(stars)` before rounding prevents a borderline score from qualifying just because of its display value."
+  },
+  {
+    "file": "medium/22_genre_sales.sql",
+    "level": "medium",
+    "title": "Ticket sales by genre",
+    "question": "For each genre with paid bookings, return genre, seats_sold and revenue. Total all paid seats and their sale value across screenings. Sort by revenue descending, then genre ascending.",
+    "hint": "Join through `screenings` to `movies`, keep only `paid` bookings and group by `genre`. Add the individual costs with `SUM(seats * price)`.",
+    "sql": "SELECT genre, SUM(seats) AS seats_sold,\n       SUM(seats * price) AS revenue\nFROM bookings\nJOIN screenings USING (screening_id)\nJOIN movies USING (movie_id)\nWHERE status = 'paid'\nGROUP BY genre\nORDER BY revenue DESC, genre;",
+    "why": "The price belongs to each screening. Multiplying `seats` by its own `price` before adding the values preserves price differences even for the same movie."
+  },
+  {
+    "file": "medium/23_film_fans.sql",
+    "level": "medium",
+    "title": "Film fans",
+    "question": "Find members who paid for at least two different movies. Return member_id, member_name and movie_count, counting each movie once per member. Sort by movie_count descending, then member_id ascending.",
+    "hint": "Join `bookings` to `screenings` and `members`. Group each paying member separately and test `COUNT(DISTINCT movie_id)` in `HAVING`.",
+    "sql": "SELECT member_id, member_name,\n       COUNT(DISTINCT movie_id) AS movie_count\nFROM bookings\nJOIN screenings USING (screening_id)\nJOIN members USING (member_id)\nWHERE status = 'paid'\nGROUP BY member_id, member_name\nHAVING COUNT(DISTINCT movie_id) >= 2\nORDER BY movie_count DESC, member_id;",
+    "why": "Using `member_id` keeps people who share a name separate. Counting distinct `movie_id` values gives a repeat viewer credit for that film only once."
+  },
+  {
+    "file": "medium/24_unscheduled.sql",
+    "level": "medium",
+    "title": "Waiting for a slot",
+    "question": "Find movies with no screenings scheduled in any room. Return movie_id and title. Sort by movie_id ascending.",
+    "hint": "Use a `LEFT JOIN` from `movies` to `screenings`. Check `screening_id IS NULL` after the join.",
+    "sql": "SELECT movie_id, title\nFROM movies\nLEFT JOIN screenings USING (movie_id)\nWHERE screening_id IS NULL\nORDER BY movie_id;",
+    "why": "`LEFT JOIN` keeps a movie even when no screening matches. Since a real screening always has an ID, a missing `screening_id` identifies an unscheduled film."
+  },
+  {
+    "file": "medium/25_no_paid_bookings.sql",
+    "level": "medium",
+    "title": "Members yet to pay",
+    "question": "Return member_id and member_name for members who have never made a paid booking. Include members with no bookings and those with only pending or cancelled bookings. Sort by member_id ascending.",
+    "hint": "Use `LEFT JOIN bookings` with `status = 'paid'` in the `ON` condition. Keep rows where `booking_id IS NULL`.",
+    "sql": "SELECT m.member_id, m.member_name\nFROM members m\nLEFT JOIN bookings b\n  ON b.member_id = m.member_id AND b.status = 'paid'\nWHERE b.booking_id IS NULL\nORDER BY m.member_id;",
+    "why": "The join looks only for paid bookings. A missing `booking_id` now means the member has no payments, even if other bookings exist."
+  },
+  {
+    "file": "medium/26_open_seats.sql",
+    "level": "medium",
+    "title": "Seats still available",
+    "question": "For every screening, return screening_id, capacity and seats_left. Subtract only paid seats from capacity. Include sold-out screenings and screenings with no paid seats. Sort by seats_left ascending, then screening_id ascending.",
+    "hint": "Put the paid condition inside a `LEFT JOIN` from `screenings`. Use `COALESCE(SUM(seats), 0)` for the quantity to subtract from capacity.",
+    "sql": "SELECT s.screening_id, s.capacity,\n       s.capacity - COALESCE(SUM(b.seats), 0) AS seats_left\nFROM screenings s\nLEFT JOIN bookings b\n  ON b.screening_id = s.screening_id AND b.status = 'paid'\nGROUP BY s.screening_id, s.capacity\nORDER BY seats_left, s.screening_id;",
+    "why": "An unmatched screening produces a `NULL` sum, so `COALESCE` supplies zero paid seats. Subtracting once per screening avoids counting the capacity once for each booking."
+  },
+  {
+    "file": "medium/27_room_totals.sql",
+    "level": "medium",
+    "title": "Room sales by status",
+    "question": "For every room with bookings, return room, paid_seats, pending_seats and cancelled_seats. Add seats separately for each booking status across all screenings in that room. Show zero if a status is absent. Sort by room ascending.",
+    "hint": "Group by `room` and use a separate `SUM(CASE WHEN status = 'paid' THEN seats ELSE 0 END)` pattern for each status.",
+    "sql": "SELECT room,\n       SUM(CASE WHEN status = 'paid' THEN seats ELSE 0 END) AS paid_seats,\n       SUM(CASE WHEN status = 'pending' THEN seats ELSE 0 END) AS pending_seats,\n       SUM(CASE WHEN status = 'cancelled' THEN seats ELSE 0 END) AS cancelled_seats\nFROM screenings\nJOIN bookings USING (screening_id)\nGROUP BY room\nORDER BY room;",
+    "why": "Each `CASE` sends the seat count to one total and zero to the others. All statuses stay in the same room group, including rooms with no sales in a given status."
+  },
+  {
+    "file": "medium/28_preview_grid.sql",
+    "level": "medium",
+    "title": "Preview invitations",
+    "question": "Pair every member who joined in January 2026 with every movie released in 2025, regardless of bookings or screenings. Return member_id, member_name, movie_id and title. Sort by member_id ascending, then movie_id ascending.",
+    "hint": "Use `CROSS JOIN` between the two lists. Filter `joined_on` from the start of January up to the start of February and check `released = 2025`.",
+    "sql": "SELECT member_id, member_name, movie_id, title\nFROM members\nCROSS JOIN movies\nWHERE joined_on >= DATE '2026-01-01'\n  AND joined_on < DATE '2026-02-01'\n  AND released = 2025\nORDER BY member_id, movie_id;",
+    "why": "`CROSS JOIN` creates every possible pairing. The date and year filters keep eligible members and films, including movies with no screenings."
+  },
+  {
+    "file": "medium/29_same_runtime.sql",
+    "level": "medium",
+    "title": "Same running time",
+    "question": "Find every pair of different movies with the same running time. Return first_id, second_id and minutes, with the smaller movie ID first. Show each pair once. Sort by minutes ascending, then first_id ascending, then second_id ascending.",
+    "hint": "Join `movies` to itself using aliases `a` and `b`. Match `minutes` and require `a.movie_id < b.movie_id`.",
+    "sql": "SELECT a.movie_id AS first_id, b.movie_id AS second_id, a.minutes\nFROM movies a\nJOIN movies b\n  ON a.minutes = b.minutes AND a.movie_id < b.movie_id\nORDER BY minutes, first_id, second_id;",
+    "why": "The two aliases let SQL compare different rows from `movies`. The strict ID comparison removes self-pairs and keeps only one direction for each pair."
+  },
+  {
+    "file": "medium/30_member_list.sql",
+    "level": "medium",
+    "title": "One contact list",
+    "question": "Use UNION to combine members who have a pending booking with members who have given a five-star review. Return member_id and member_name once per qualifying member, even if they appear on both lists. Sort by member_id ascending.",
+    "hint": "Join `members` to `bookings` in the first query and to `reviews` in the second. Combine the same two columns with `UNION` and put one `ORDER BY` at the end.",
+    "sql": "SELECT member_id, member_name\nFROM members\nJOIN bookings USING (member_id)\nWHERE status = 'pending'\nUNION\nSELECT member_id, member_name\nFROM members\nJOIN reviews USING (member_id)\nWHERE stars = 5\nORDER BY member_id;",
+    "why": "`UNION` removes duplicate output rows from both lists. Including `member_id` keeps different people with the same name separate."
+  },
+  {
+    "file": "hard/31_longer_than_comedies.sql",
+    "level": "hard",
+    "title": "Longer than every comedy",
+    "question": "Use ALL to find non-comedy movies longer than every comedy. Return movie_id, title and minutes. Sort by minutes descending, then movie_id ascending.",
+    "hint": "Compare a runtime with `> ALL (SELECT minutes FROM movies WHERE ...)`. Apply the non-comedy condition in the outer query.",
+    "sql": "SELECT movie_id, title, minutes\nFROM movies\nWHERE genre <> 'Comedy'\n  AND minutes > ALL (\n    SELECT minutes\n    FROM movies\n    WHERE genre = 'Comedy'\n  )\nORDER BY minutes DESC, movie_id;",
+    "why": "The subquery returns one runtime per comedy. `> ALL` requires the candidate to beat every one of those runtimes, so a tie with the longest comedy fails."
+  },
+  {
+    "file": "hard/32_room_premiums.sql",
+    "level": "hard",
+    "title": "Room premiums",
+    "question": "Find screenings priced strictly above the average price of all screenings in their own room, including themselves. Return screening_id, room and price. Sort by screening_id ascending.",
+    "hint": "Use `SELECT AVG(x.price)` in the filter. Give the outer screening the alias `s` and connect the rooms with `x.room = s.room`.",
+    "sql": "SELECT s.screening_id, s.room, s.price\nFROM screenings s\nWHERE s.price > (\n  SELECT AVG(x.price)\n  FROM screenings x\n  WHERE x.room = s.room\n)\nORDER BY s.screening_id;",
+    "why": "The inner query uses the current screening’s `room` to choose prices for the average. It includes each screening once, regardless of ticket sales. The strict `>` excludes prices equal to that average."
+  },
+  {
+    "file": "hard/33_missing_reviews.sql",
+    "level": "hard",
+    "title": "Missing reviews",
+    "question": "Find each member and movie pair with at least one paid booking for that movie and no review of it by that member. Return member_id and movie_id once per pair. Sort by member_id ascending, then movie_id ascending.",
+    "hint": "Join the paid bookings to `screenings`. Use `NOT EXISTS` to look for a review matching both IDs, then use `DISTINCT` to remove repeat visits.",
+    "sql": "SELECT DISTINCT b.member_id, s.movie_id\nFROM bookings b\nJOIN screenings s USING (screening_id)\nWHERE b.status = 'paid'\n  AND NOT EXISTS (\n    SELECT 1\n    FROM reviews r\n    WHERE r.member_id = b.member_id\n      AND r.movie_id = s.movie_id\n  )\nORDER BY b.member_id, s.movie_id;",
+    "why": "The join identifies the movie for each paid booking. `NOT EXISTS` checks that the same member has left no review for that movie. `DISTINCT` combines repeated bookings for the same pair."
+  },
+  {
+    "file": "hard/34_genre_marathons.sql",
+    "level": "hard",
+    "title": "Genre marathons",
+    "question": "For each genre, find all movies tied for the longest runtime in that genre. Return genre, movie_id, title and minutes. Sort by genre ascending, then movie_id ascending.",
+    "hint": "Use a subquery with `MAX(minutes)` filtered to the current movie’s `genre`. Compare each candidate with that value using `=`.",
+    "sql": "SELECT m.genre, m.movie_id, m.title, m.minutes\nFROM movies m\nWHERE m.minutes = (\n  SELECT MAX(x.minutes)\n  FROM movies x\n  WHERE x.genre = m.genre\n)\nORDER BY m.genre, m.movie_id;",
+    "why": "The inner query finds the longest runtime in the current movie’s `genre`. Every movie with that runtime passes the `=` comparison, so ties survive."
+  },
+  {
+    "file": "hard/35_two_rooms.sql",
+    "level": "hard",
+    "title": "Red and Blue",
+    "question": "Find members with at least one paid booking in the Red room and at least one in the Blue room. Return member_id and member_name once per member. Sort by member_id ascending.",
+    "hint": "Build a list of paid `(member_id, room)` pairs with `WITH`. Use one `EXISTS` check for each room and combine them with `AND`.",
+    "sql": "WITH visits AS (\n  SELECT b.member_id, s.room\n  FROM bookings b\n  JOIN screenings s USING (screening_id)\n  WHERE b.status = 'paid'\n)\nSELECT m.member_id, m.member_name\nFROM members m\nWHERE EXISTS (\n  SELECT 1 FROM visits v\n  WHERE v.member_id = m.member_id AND v.room = 'Red'\n)\nAND EXISTS (\n  SELECT 1 FROM visits v\n  WHERE v.member_id = m.member_id AND v.room = 'Blue'\n)\nORDER BY m.member_id;",
+    "why": "Each `EXISTS` searches paid visits for one room and the current member. `AND` requires both searches to succeed. Starting with `members` keeps one row per person even after many visits."
+  },
+  {
+    "file": "hard/36_personal_favourites.sql",
+    "level": "hard",
+    "title": "Personal favourites",
+    "question": "Find reviews whose star rating is strictly higher than that member’s average rating for their other movies. Exclude reviewers with no other reviews. Return member_id, movie_id and stars. Sort by member_id, then movie_id, both ascending.",
+    "hint": "Use a second copy of `reviews` to calculate `AVG(stars)`. Match `member_id` and keep rows where `other.movie_id <> r.movie_id`.",
+    "sql": "SELECT r.member_id, r.movie_id, r.stars\nFROM reviews r\nWHERE r.stars > (\n  SELECT AVG(other.stars)\n  FROM reviews other\n  WHERE other.member_id = r.member_id\n    AND other.movie_id <> r.movie_id\n)\nORDER BY r.member_id, r.movie_id;",
+    "why": "The inner filter uses the same reviewer and excludes the current movie. With no other reviews, `AVG` returns `NULL`, so the comparison cannot be true. Otherwise `>` keeps scores above that reviewer’s other ratings."
+  },
+  {
+    "file": "hard/37_unpaid_only.sql",
+    "level": "hard",
+    "title": "Bookings without sales",
+    "question": "Find screenings with at least one booking but no paid bookings. Return screening_id, movie_id and room. Sort by screening_id ascending.",
+    "hint": "Try `EXISTS` for any booking and `NOT EXISTS` for a paid one. Link both searches to the current `screening_id`.",
+    "sql": "SELECT s.screening_id, s.movie_id, s.room\nFROM screenings s\nWHERE EXISTS (\n  SELECT 1 FROM bookings b\n  WHERE b.screening_id = s.screening_id\n)\nAND NOT EXISTS (\n  SELECT 1 FROM bookings b\n  WHERE b.screening_id = s.screening_id\n    AND b.status = 'paid'\n)\nORDER BY s.screening_id;",
+    "why": "The first `EXISTS` requires a booking of any status. The second check rejects the screening if even one booking has status `paid`. Empty screenings fail the first check."
+  },
+  {
+    "file": "hard/38_return_visits.sql",
+    "level": "hard",
+    "title": "Return visits",
+    "question": "Find members who made paid bookings for at least two different screenings of the same movie. Return member_id, movie_id and show_count once per qualifying pair, where show_count counts distinct screenings. Sort by show_count descending, then member_id and movie_id ascending.",
+    "hint": "Build a `WITH` query containing unique paid visits by member, movie and screening. Group those visits by `member_id` and `movie_id`, then filter with `HAVING`.",
+    "sql": "WITH visits AS (\n  SELECT DISTINCT b.member_id, s.movie_id, s.screening_id\n  FROM bookings b\n  JOIN screenings s USING (screening_id)\n  WHERE b.status = 'paid'\n)\nSELECT member_id, movie_id, COUNT(*) AS show_count\nFROM visits\nGROUP BY member_id, movie_id\nHAVING COUNT(*) >= 2\nORDER BY show_count DESC, member_id, movie_id;",
+    "why": "`DISTINCT` keeps one visit per member and screening even when they bought seats separately. Grouping those visits by member and movie makes `COUNT(*)` count different shows of the same film. `HAVING` keeps repeat visitors."
+  },
+  {
+    "file": "hard/39_first_paid_show.sql",
+    "level": "hard",
+    "title": "First paid show",
+    "question": "For each member with a paid booking, find their earliest paid screening by start time. If start times tie, choose the smaller screening ID. Return member_id, screening_id and starts_at once per member. Sort by member_id ascending.",
+    "hint": "Build unique paid visits with `WITH`. Use `NOT EXISTS` and compare `(starts_at, screening_id)` pairs for the same member.",
+    "sql": "WITH visits AS (\n  SELECT DISTINCT b.member_id, s.screening_id, s.starts_at\n  FROM bookings b\n  JOIN screenings s USING (screening_id)\n  WHERE b.status = 'paid'\n)\nSELECT v.member_id, v.screening_id, v.starts_at\nFROM visits v\nWHERE NOT EXISTS (\n  SELECT 1 FROM visits x\n  WHERE x.member_id = v.member_id\n    AND (x.starts_at, x.screening_id) < (v.starts_at, v.screening_id)\n)\nORDER BY v.member_id;",
+    "why": "`DISTINCT` collapses repeat purchases for one show. PostgreSQL compares `starts_at` first and uses the ID only for tied times. `NOT EXISTS` keeps the visit with no earlier pair for that member."
+  },
+  {
+    "file": "hard/40_local_spending.sql",
+    "level": "hard",
+    "title": "Above the city average",
+    "question": "For each known city, find members whose total paid spending is above the unrounded mean spending of all members in that city. Include members who spent zero in the mean. Return city, member_id and spent. Sort by city ascending, then member_id ascending.",
+    "hint": "Use `LEFT JOIN` with the paid check in `ON`. Build one total per member with `COALESCE(SUM(...), 0)` and compare it with `AVG(spent)` for the same city.",
+    "sql": "WITH totals AS (\n  SELECT m.city, m.member_id,\n         COALESCE(SUM(b.seats * s.price), 0) AS spent\n  FROM members m\n  LEFT JOIN bookings b ON b.member_id = m.member_id\n                      AND b.status = 'paid'\n  LEFT JOIN screenings s ON s.screening_id = b.screening_id\n  WHERE m.city IS NOT NULL\n  GROUP BY m.city, m.member_id\n)\nSELECT t.city, t.member_id, t.spent\nFROM totals t\nWHERE t.spent > (\n  SELECT AVG(x.spent) FROM totals x\n  WHERE x.city = t.city\n)\nORDER BY t.city, t.member_id;",
+    "why": "The left joins keep members without paid bookings, and `COALESCE` gives them a zero total. Grouping by `member_id` keeps people with the same name separate. The subquery averages one total per member in the current city."
+  },
+  {
+    "file": "hard/41_record_low.sql",
+    "level": "hard",
+    "title": "New low prices",
+    "question": "Find screenings priced strictly below all earlier screenings of the same movie. A screening must have at least one earlier show. Use start time alone to decide which shows are earlier. Return movie_id, screening_id, price and previous_low, the lowest earlier price. Sort by movie_id ascending, then screening_id ascending.",
+    "hint": "Calculate `MIN(x.price)` in a subquery with `x.starts_at < s.starts_at` and matching movie IDs. Use `WITH` to make the result available to a later filter.",
+    "sql": "WITH history AS (\n  SELECT s.movie_id, s.screening_id, s.price,\n         (SELECT MIN(x.price)\n          FROM screenings x\n          WHERE x.movie_id = s.movie_id\n            AND x.starts_at < s.starts_at) AS previous_low\n  FROM screenings s\n)\nSELECT movie_id, screening_id, price, previous_low\nFROM history\nWHERE price < previous_low\nORDER BY movie_id, screening_id;",
+    "why": "Beating the lowest earlier price means beating every earlier price. `MIN` returns `NULL` for a movie’s first show, so it fails the comparison. A price tied with the previous low also fails the strict `<` test."
+  },
+  {
+    "file": "hard/42_above_average_audience.sql",
+    "level": "hard",
+    "title": "Above-average audiences",
+    "question": "Count distinct paying members per screening, including zero for screenings without a paid booking. Keep only screenings whose count is above the unrounded average across all screenings. Return screening_id and buyer_count. Sort by buyer_count descending, then screening_id ascending.",
+    "hint": "Start from `screenings` and left join paid bookings. Use `COUNT(DISTINCT b.member_id)` per screening in a `WITH` query, then take the average of those counts.",
+    "sql": "WITH audience AS (\n  SELECT s.screening_id, COUNT(DISTINCT b.member_id) AS buyer_count\n  FROM screenings s\n  LEFT JOIN bookings b ON b.screening_id = s.screening_id\n                      AND b.status = 'paid'\n  GROUP BY s.screening_id\n)\nSELECT screening_id, buyer_count\nFROM audience\nWHERE buyer_count > (SELECT AVG(buyer_count) FROM audience)\nORDER BY buyer_count DESC, screening_id;",
+    "why": "`COUNT(DISTINCT b.member_id)` counts a repeat buyer once and ignores the `NULL` from an unmatched screening. This leaves zero for each screening without a paid booking. The outer query compares each count with the mean of all those counts."
+  },
+  {
+    "file": "hard/43_tough_critics.sql",
+    "level": "hard",
+    "title": "Tough critics",
+    "question": "Find reviews below the unrounded average rating for that movie, including the current review in the average. Keep only reviews by a member with a paid booking for that movie. Return movie_id, member_id and stars once per review. Sort by movie_id ascending, then member_id ascending.",
+    "hint": "Use a correlated `AVG(stars)` linked by movie ID. In `EXISTS`, join `bookings` to `screenings` and match both the member and the movie.",
+    "sql": "SELECT r.movie_id, r.member_id, r.stars\nFROM reviews r\nWHERE r.stars < (\n  SELECT AVG(x.stars) FROM reviews x\n  WHERE x.movie_id = r.movie_id\n)\nAND EXISTS (\n  SELECT 1\n  FROM bookings b\n  JOIN screenings s USING (screening_id)\n  WHERE b.member_id = r.member_id\n    AND s.movie_id = r.movie_id\n    AND b.status = 'paid'\n)\nORDER BY r.movie_id, r.member_id;",
+    "why": "The `AVG` calculation includes all reviews for the movie, even those from people without paid bookings. `EXISTS` checks the current reviewer’s payment separately. Even several matching bookings produce only one review row."
+  },
+  {
+    "file": "hard/44_regular_pairs.sql",
+    "level": "hard",
+    "title": "Regular pairs",
+    "question": "Find pairs of members who both made paid bookings for at least two of the same screenings. Return first_id, second_id and shared_shows, with the smaller member ID first. Count each shared screening once per pair. Sort by shared_shows descending, then first_id and second_id ascending.",
+    "hint": "Build unique paid visits with `SELECT DISTINCT`. Join that result to itself on `screening_id`, keep `a.member_id < b.member_id` and group by the two members.",
+    "sql": "WITH visits AS (\n  SELECT DISTINCT member_id, screening_id\n  FROM bookings\n  WHERE status = 'paid'\n)\nSELECT a.member_id AS first_id, b.member_id AS second_id,\n       COUNT(*) AS shared_shows\nFROM visits a\nJOIN visits b ON a.screening_id = b.screening_id\n             AND a.member_id < b.member_id\nGROUP BY a.member_id, b.member_id\nHAVING COUNT(*) >= 2\nORDER BY shared_shows DESC, first_id, second_id;",
+    "why": "`DISTINCT` removes repeat purchases by one person for one show. Ordering the IDs in the join prevents self-pairs and reversed copies. Each row now represents one shared screening, so `HAVING` can test the count for each pair."
+  },
+  {
+    "file": "hard/45_mixed_demand.sql",
+    "level": "hard",
+    "title": "Mixed demand",
+    "question": "Find movies with at least one sold-out screening and at least one other screening with spare seats. A show sells out when its paid seats equal capacity. Count shows with no paid seats as having spare seats. Return movie_id and title once per movie. Sort by movie_id ascending.",
+    "hint": "Calculate seats sold per show with `COALESCE(SUM(...), 0)` after a left join to paid bookings. Search those totals with two `EXISTS` checks tied to the same movie.",
+    "sql": "WITH sales AS (\n  SELECT s.movie_id, s.screening_id, s.capacity,\n         COALESCE(SUM(b.seats), 0) AS sold\n  FROM screenings s\n  LEFT JOIN bookings b ON b.screening_id = s.screening_id\n                      AND b.status = 'paid'\n  GROUP BY s.movie_id, s.screening_id, s.capacity\n)\nSELECT m.movie_id, m.title\nFROM movies m\nWHERE EXISTS (\n  SELECT 1 FROM sales x\n  WHERE x.movie_id = m.movie_id AND x.sold = x.capacity\n)\nAND EXISTS (\n  SELECT 1 FROM sales x\n  WHERE x.movie_id = m.movie_id AND x.sold < x.capacity\n)\nORDER BY m.movie_id;",
+    "why": "The `sales` query totals paid seats per screening and gives empty shows zero sales. One `EXISTS` requires a full show and the other requires a show with seats left. A screening cannot meet both conditions, so the two matches must be different shows."
+  },
+  {
+    "file": "challenge/46_lineup.sql",
+    "level": "challenge",
+    "title": "Room running order",
+    "question": "Number each room’s screenings from 1 in start-time order, breaking ties by screening_id. Return room, screening_id, slot_no. Sort by room then slot_no.",
+    "hint": "Use `ROW_NUMBER()` with `PARTITION BY room`. Put `starts_at, screening_id` in the window’s `ORDER BY`.",
+    "sql": "SELECT room, screening_id,\n       ROW_NUMBER() OVER (\n         PARTITION BY room ORDER BY starts_at, screening_id\n       ) AS slot_no\nFROM screenings\nORDER BY room, slot_no;",
+    "why": "`PARTITION BY` restarts the numbering for each room. The window decides the slot number and the final sort decides how you see the rows."
+  },
+  {
+    "file": "challenge/47_runtime_ranks.sql",
+    "level": "challenge",
+    "title": "Feature lengths",
+    "question": "Return genre, movie_id, minutes, length_rank for all movies. Within each genre rank distinct running times from longest to shortest with no gaps. Sort by genre, length_rank, movie_id.",
+    "hint": "Use `DENSE_RANK()` partitioned by `genre`. Sort by `minutes DESC` alone inside the window.",
+    "sql": "SELECT genre, movie_id, minutes,\n       DENSE_RANK() OVER (\n         PARTITION BY genre ORDER BY minutes DESC\n       ) AS length_rank\nFROM movies\nORDER BY genre, length_rank, movie_id;",
+    "why": "`DENSE_RANK` gives all movies of the same length the same rank. Keeping the ID out of the window preserves ties, while the final sort puts them in a predictable order."
+  },
+  {
+    "file": "challenge/48_price_steps.sql",
+    "level": "challenge",
+    "title": "Price changes",
+    "question": "For every screening after a movie’s first, return movie_id, screening_id, price and price_change (current price minus its previous price). Use starts_at then screening_id for chronology. Sort by movie_id then screening_id.",
+    "hint": "Use `LAG(price)` within a movie. Filter out the missing previous price in an outer query.",
+    "sql": "WITH history AS (\n  SELECT movie_id, screening_id, price,\n         LAG(price) OVER (\n           PARTITION BY movie_id ORDER BY starts_at, screening_id\n         ) AS previous_price\n  FROM screenings\n)\nSELECT movie_id, screening_id, price, price - previous_price AS price_change\nFROM history\nWHERE previous_price IS NOT NULL\nORDER BY movie_id, screening_id;",
+    "why": "`LAG` retrieves the previous row for the same movie. The first row has no earlier price, so the outer filter removes it without losing real zero changes."
+  },
+  {
+    "file": "challenge/49_changeover.sql",
+    "level": "challenge",
+    "title": "Room turnover",
+    "question": "For each screening followed by another in the same room, return room, screening_id, next_id and gap_minutes. Measure whole minutes between the current film’s end and the next start. Use starts_at then screening_id to sequence shows. Sort by room then screening_id.",
+    "hint": "Use `LEAD` for the next ID and start. Subtract the running time in minutes from `EXTRACT(EPOCH FROM (next_start - starts_at)) / 60`.",
+    "sql": "WITH slots AS (\n  SELECT room, screening_id, starts_at, minutes,\n         LEAD(screening_id) OVER schedule AS next_id,\n         LEAD(starts_at) OVER schedule AS next_start\n  FROM screenings JOIN movies USING (movie_id)\n  WINDOW schedule AS (PARTITION BY room ORDER BY starts_at, screening_id)\n)\nSELECT room, screening_id, next_id,\n       (EXTRACT(EPOCH FROM (next_start - starts_at)) / 60)::int - minutes AS gap_minutes\nFROM slots\nWHERE next_id IS NOT NULL\nORDER BY room, screening_id;",
+    "why": "`LEAD` finds the next show in each room. The time between starts includes the current movie, so subtracting its length leaves only the turnover time. All showtimes fall on whole minutes."
+  },
+  {
+    "file": "challenge/50_daily_sales.sql",
+    "level": "challenge",
+    "title": "Running box office",
+    "question": "For each screening date with paid bookings return show_day (date), revenue and running_revenue. Revenue is seats times ticket price. Accumulate in date order and sort by show_day.",
+    "hint": "Group by `starts_at::date`. Apply `SUM(revenue) OVER (ORDER BY show_day)` to those totals.",
+    "sql": "WITH daily AS (\n  SELECT starts_at::date AS show_day, SUM(seats * price) AS revenue\n  FROM bookings JOIN screenings USING (screening_id)\n  WHERE status = 'paid'\n  GROUP BY starts_at::date\n)\nSELECT show_day, revenue,\n       SUM(revenue) OVER (ORDER BY show_day) AS running_revenue\nFROM daily\nORDER BY show_day;",
+    "why": "Each paid booking contributes its seat count times the price. Grouping first gives the window one row per day, so each running total includes all sales for that date."
+  },
+  {
+    "file": "challenge/51_rolling.sql",
+    "level": "challenge",
+    "title": "Three-show average",
+    "question": "For every screening return room, screening_id, sold and rolling_avg. Count paid seats, including zero for empty shows. Average the current and previous two screenings in that room, using fewer at the start. Round to 2 decimals. Use starts_at then screening_id for chronology and sort by room then screening_id.",
+    "hint": "Keep the paid filter in the `LEFT JOIN` condition. Use `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` in the window.",
+    "sql": "WITH sales AS (\n  SELECT room, s.screening_id, starts_at, COALESCE(SUM(seats), 0) AS sold\n  FROM screenings s LEFT JOIN bookings b\n    ON s.screening_id = b.screening_id AND b.status = 'paid'\n  GROUP BY room, s.screening_id, starts_at\n)\nSELECT room, screening_id, sold,\n       ROUND(AVG(sold) OVER (\n         PARTITION BY room ORDER BY starts_at, screening_id\n         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n       ), 2) AS rolling_avg\nFROM sales\nORDER BY room, screening_id;",
+    "why": "The left join and `COALESCE` turn missing paid bookings into zero seats. The window frame includes up to two earlier shows and never crosses a room boundary."
+  },
+  {
+    "file": "challenge/52_top_two.sql",
+    "level": "challenge",
+    "title": "Room bestsellers",
+    "question": "Within each room keep the top two distinct paid seat totals, including all tied screenings. Include zero sales when ranking. Return room, screening_id, sold. Sort by room, sold descending, then screening_id.",
+    "hint": "Compute `sold` at screening level. Apply `DENSE_RANK()` to those rows in a second query and filter the ranks outside it.",
+    "sql": "WITH sales AS (\n  SELECT room, screening_id,\n         COALESCE(SUM(seats) FILTER (WHERE status = 'paid'), 0) AS sold\n  FROM screenings LEFT JOIN bookings USING (screening_id)\n  GROUP BY room, screening_id\n), ranked AS (\n  SELECT *, DENSE_RANK() OVER (PARTITION BY room ORDER BY sold DESC) AS place\n  FROM sales\n)\nSELECT room, screening_id, sold\nFROM ranked\nWHERE place <= 2\nORDER BY room, sold DESC, screening_id;",
+    "why": "A row limit would cut off some ties. `DENSE_RANK` gives each distinct total one place and includes all shows at the first two levels."
+  },
+  {
+    "file": "challenge/53_share.sql",
+    "level": "challenge",
+    "title": "Member share of a show",
+    "question": "For each member with paid seats at a screening, return screening_id, member_id, sold and pct. Combine their bookings, then calculate their percentage of all paid seats at that screening, rounded to 2 decimals. Sort by screening_id then member_id.",
+    "hint": "Group by both IDs first. Use `100.0 * sold / SUM(sold) OVER (PARTITION BY screening_id)`.",
+    "sql": "WITH buyers AS (\n  SELECT screening_id, member_id, SUM(seats) AS sold\n  FROM bookings\n  WHERE status = 'paid'\n  GROUP BY screening_id, member_id\n)\nSELECT screening_id, member_id, sold,\n       ROUND(100.0 * sold / SUM(sold) OVER (PARTITION BY screening_id), 2) AS pct\nFROM buyers\nORDER BY screening_id, member_id;",
+    "why": "Grouping combines repeat bookings. The window totals those groups for one screening while keeping each buyer visible. `100.0` preserves fractions before rounding."
+  },
+  {
+    "file": "challenge/54_every_room.sql",
+    "level": "challenge",
+    "title": "All three rooms",
+    "question": "Find members who have paid for at least one screening in every room listed in screenings. Return member_id and member_name sorted by member_id. Do not hard-code a room count.",
+    "hint": "Compare `COUNT(DISTINCT room)` per member with a subquery counting all distinct rooms in `screenings`.",
+    "sql": "SELECT member_id, member_name\nFROM members JOIN bookings USING (member_id)\nJOIN screenings USING (screening_id)\nWHERE status = 'paid'\nGROUP BY member_id, member_name\nHAVING COUNT(DISTINCT room) = (SELECT COUNT(DISTINCT room) FROM screenings)\nORDER BY member_id;",
+    "why": "The paid join counts only rooms a member has booked. Every room in that result belongs to the full list, so equal distinct counts prove that none is missing."
+  },
+  {
+    "file": "challenge/55_drama_pass.sql",
+    "level": "challenge",
+    "title": "Drama completists",
+    "question": "Return member_id and member_name for members with paid seats for every Drama movie that has a screening. A single screening per movie is enough. Sort by member_id.",
+    "hint": "Build the required IDs from `movies` and `screenings`. Use nested `NOT EXISTS` to search for a missing purchase for the current member.",
+    "sql": "WITH required AS (\n  SELECT DISTINCT movie_id\n  FROM movies JOIN screenings USING (movie_id)\n  WHERE genre = 'Drama'\n)\nSELECT m.member_id, m.member_name\nFROM members m\nWHERE NOT EXISTS (\n  SELECT 1 FROM required r\n  WHERE NOT EXISTS (\n    SELECT 1 FROM bookings b JOIN screenings s USING (screening_id)\n    WHERE b.member_id = m.member_id AND s.movie_id = r.movie_id\n      AND b.status = 'paid'\n  )\n)\nORDER BY m.member_id;",
+    "why": "The inner search finds a paid match for one required film. If any film has no match, the outer test rejects the member. Repeat visits cannot replace a missing movie."
+  },
+  {
+    "file": "challenge/56_genre_club.sql",
+    "level": "challenge",
+    "title": "Genre club invitations",
+    "question": "Use set operations to find members who paid for both Drama and Comedy but never Sci-Fi. Return member_id once per qualifying member, sorted ascending.",
+    "hint": "Use `INTERSECT` for the first two lists. Apply `EXCEPT` to remove the third list.",
+    "sql": "WITH visits AS (\n  SELECT member_id, genre\n  FROM bookings JOIN screenings USING (screening_id)\n  JOIN movies USING (movie_id)\n  WHERE status = 'paid'\n)\nSELECT member_id FROM visits WHERE genre = 'Drama'\nINTERSECT\nSELECT member_id FROM visits WHERE genre = 'Comedy'\nEXCEPT\nSELECT member_id FROM visits WHERE genre = 'Sci-Fi'\nORDER BY member_id;",
+    "why": "`INTERSECT` keeps IDs found on both guest lists, and `EXCEPT` removes anyone with a paid Sci-Fi booking. These set operations also remove repeat visits."
+  },
+  {
+    "file": "challenge/57_screening_streak.sql",
+    "level": "challenge",
+    "title": "Consecutive show days",
+    "question": "For each room find every run of at least two consecutive calendar dates with screenings. Multiple shows on a date count once. Return room, first_day, last_day and days. Sort by room then first_day.",
+    "hint": "Subtract `ROW_NUMBER()::int` (after its `OVER` clause) from the date. Group by room and the resulting date.",
+    "sql": "WITH dates AS (\n  SELECT DISTINCT room, starts_at::date AS day\n  FROM screenings\n), streaks AS (\n  SELECT room, day, day - (ROW_NUMBER() OVER (\n    PARTITION BY room ORDER BY day\n  ))::int AS anchor\n  FROM dates\n)\nSELECT room, MIN(day) AS first_day, MAX(day) AS last_day, COUNT(*) AS days\nFROM streaks\nGROUP BY room, anchor\nHAVING COUNT(*) >= 2\nORDER BY room, first_day;",
+    "why": "Within a consecutive run, the day and the row number grow at the same pace. Their difference stays constant until a date is skipped. Removing duplicate dates first protects that relationship."
+  },
+  {
+    "file": "challenge/58_double_count.sql",
+    "level": "challenge",
+    "title": "Sales and reviews",
+    "question": "For every movie return movie_id, revenue from paid seats, review_count and mean_stars rounded to 2 decimals. Show zero revenue and zero reviews when missing. Leave an unknown mean as NULL. Sort by movie_id.",
+    "hint": "Use separate `WITH` queries grouped by `movie_id`. Join each summary to `movies` and apply `COALESCE` only to the additive totals.",
+    "sql": "WITH sales AS (\n  SELECT movie_id, SUM(price * seats) AS revenue\n  FROM screenings JOIN bookings USING (screening_id)\n  WHERE status = 'paid'\n  GROUP BY movie_id\n), ratings AS (\n  SELECT movie_id, COUNT(*) AS review_count, ROUND(AVG(stars), 2) AS mean_stars\n  FROM reviews\n  GROUP BY movie_id\n)\nSELECT movie_id, COALESCE(revenue, 0) AS revenue,\n       COALESCE(review_count, 0) AS review_count, mean_stars\nFROM movies LEFT JOIN sales USING (movie_id)\nLEFT JOIN ratings USING (movie_id)\nORDER BY movie_id;",
+    "why": "Each summary produces at most one row per film, so review counts cannot multiply revenue. Left joins preserve the full catalogue. A missing rating stays unknown."
+  },
+  {
+    "file": "challenge/59_median.sql",
+    "level": "challenge",
+    "title": "Room price midpoint",
+    "question": "For each room return room and median_price, the median of all scheduled ticket prices, rounded to 2 decimals. Average the two middle values for an even count. Sort by room.",
+    "hint": "In PostgreSQL use `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY price)`. Cast its result to `numeric` for rounding.",
+    "sql": "SELECT room,\n       ROUND((PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY price))::numeric, 2) AS median_price\nFROM screenings\nGROUP BY room\nORDER BY room;",
+    "why": "`PERCENTILE_CONT` interpolates between the two central prices for an even group. The outer grouping calculates a separate midpoint for each room."
+  },
+  {
+    "file": "challenge/60_sellout_path.sql",
+    "level": "challenge",
+    "title": "When tickets run out",
+    "question": "For each sold-out screening return screening_id, booking_id and cumulative_seats for the first paid booking that brings total paid seats to capacity or above. Process bookings in booking_id order and sort results by screening_id.",
+    "hint": "Sum paid `seats` over each screening in booking order. Subtract the current booking’s seats to reconstruct the previous total.",
+    "sql": "WITH totals AS (\n  SELECT screening_id, booking_id, seats, capacity,\n         SUM(seats) OVER (\n           PARTITION BY screening_id ORDER BY booking_id\n           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n         ) AS cumulative_seats\n  FROM bookings JOIN screenings USING (screening_id)\n  WHERE status = 'paid'\n)\nSELECT screening_id, booking_id, cumulative_seats\nFROM totals\nWHERE cumulative_seats >= capacity\n  AND cumulative_seats - seats < capacity\nORDER BY screening_id;",
+    "why": "The running sum restarts for each screening and includes only paid seats. Comparing the total before and after the current booking identifies the first crossing, even when that booking contains several seats."
+  }
+]

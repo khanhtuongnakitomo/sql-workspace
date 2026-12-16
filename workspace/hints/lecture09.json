@@ -1,0 +1,22 @@
+{
+  "warmups/01_lookup.sql": "Find the row for `flat white` in the menu. Which column identifies that row, and which column holds the value you want to display?",
+  "warmups/02_baseline.sql": "Imagine adding every menu price and dividing by the number of drinks. Which SQL function does that in one step?",
+  "warmups/03_above.sql": "Run the query from warm-up 2 on its own. How could you reuse that one number for every drink without typing the average into your query?",
+  "warmups/04_scalar.sql": "Switch between datasets A and B and check the country for `flat white`. How could your query follow that change automatically?",
+  "warmups/05_maximum.sql": "Imagine that two drinks cost the same and both are the most expensive. Would keeping just one row after sorting let you show both?",
+  "practice/06_milk.sql": "Look for milk in the recipe rows. Which column connects a matching recipe to its price on the menu?",
+  "practice/07_in.sql": "Trace a line of the `mocha` recipe to the table that tells you whether the ingredient is dairy. Could two lines qualify for the same drink?",
+  "practice/08_exclude.sql": "A drink can appear on the menu without ever appearing in a recipe. Which table still has a row for that drink?",
+  "practice/09_nulls.sql": "A `NULL` entry leaves SQL unsure whether an unlisted name is safe to keep. Inspect `blocklist` on its own and decide which entries count as real names.",
+  "practice/10_all.sql": "Suppose two Italian drinks cost 3 and 7. Is beating only the cheaper one enough for a drink priced at 5?",
+  "practice/11_any.sql": "Imagine teas priced at 3 and 6. Could a drink priced at 4 qualify by beating just the more expensive tea?",
+  "practice/12_bounds.sql": "List the tea prices from low to high. Use the first and last values as guides when checking the full menu, including coffees.",
+  "practice/13_empty.sql": "Think of a failed comparison as a reason to reject a drink. Can you find a row from Iceland that would give you such a reason?",
+  "practice/14_having.sql": "Start with each country's mean price. Why should even the cheapest drink in a country contribute to its mean before you decide whether to keep that country?",
+  "practice/15_derived.sql": "Imagine one recipe has two lines and another has four. What two numbers should you feed into the average so each recipe counts equally?",
+  "practice/16_largest.sql": "Look at the key of `formula`. Can the same ingredient appear twice for one drink, and does a larger `amount` add any variety?",
+  "practice/17_regions.sql": "One menu row can have only one category. Which column lets a coffee row and a tea row describe the same place?",
+  "practice/18_single.sql": "Imagine one drink costs exactly as much as `latte` and another exactly as much as `mocha`. Which one belongs?",
+  "practice/19_mixed.sql": "Look up `matcha` in `formula` and `drinks`. Why is finding milk in the recipe alone not enough to qualify?",
+  "final.sql": "Start with one row per menu item. A recipe can contain both milk and cream, so think about how to check for dairy without adding a row for each ingredient."
+}

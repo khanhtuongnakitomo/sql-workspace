@@ -1,0 +1,13 @@
+node_modules/
+progress.json
+*.log
+.env*
+.DS_Store
+# Learners' answers stay local. Only the fictional database fixtures are shared.
+*.sql
+!/cafe.sql
+!/cafe-b.sql
+!/fluency/shop.sql
+!/fluency/shop-b.sql
+!/cinema/cinema.sql
+!/cinema/cinema-b.sql
